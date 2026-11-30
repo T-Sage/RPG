@@ -1,7 +1,7 @@
 import math
 import random
 
-from sqlalchemy import null
+# from sqlalchemy import null
 
 # --- HELPER DERIVATION FUNCTIONS ---
 
@@ -512,11 +512,11 @@ class Beholder_Zombie:
 #enemy_types [1][1] = Plains Biome, difficulty 2
 #enemy_types [1][2] = Plains Biome, difficulty 3
 
-enemy_types =  [[[null]],
-                [[null],[Bandit, Goblin_Minion, Zombie], [Bandit, Bandit_Crime_Lord, Goblin_Minion, Goblin_Warrior, Zombie, Beholder_Zombie], [Bandit_Captain, Bandit_Deceiver, Goblin_Warrior, Winged_Kobold, Beholder_Zombie], [Bandit_Captain, Bandit_Deceiver, Goblin_Warrior, Winged_Kobold, Beholder_Zombie]], 
-                [[null],[Bandit, Zombie, Ogre_Zombie, Flaming_Skeleton]],
-                [[null],[Bandit, Goblin_Warrior, Winged_Kobold, Beholder_Zombie]], 
-                [[null],[Skeleton, Bandit_Captain, Bandit_Deceiver, Bandit_Crime_Lord]]]
+enemy_types =  [[[None]],
+                [[None],[Bandit, Goblin_Minion, Zombie], [Bandit, Bandit_Crime_Lord, Goblin_Minion, Goblin_Warrior, Zombie, Beholder_Zombie], [Bandit_Captain, Bandit_Deceiver, Goblin_Warrior, Winged_Kobold, Beholder_Zombie], [Bandit_Captain, Bandit_Deceiver, Goblin_Warrior, Winged_Kobold, Beholder_Zombie]], 
+                [[None],[Bandit, Zombie, Ogre_Zombie, Flaming_Skeleton]],
+                [[None],[Bandit, Goblin_Warrior, Winged_Kobold, Beholder_Zombie]], 
+                [[None],[Skeleton, Bandit_Captain, Bandit_Deceiver, Bandit_Crime_Lord]]]
 
 difficulty_multiplier = [.85, 1.0, 1.1, 1.5]
 
