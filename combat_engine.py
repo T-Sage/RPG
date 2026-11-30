@@ -257,10 +257,14 @@ def action_select(selected_char, encounter):
         if selection == "attack":
             # prompt user for the target of their attack
             target = enemy_select(encounter)
-            # run attack method with user selections
-            attack(selected_char, target)
-            break
-
+            #check for adjacency
+            if adjacent(selected_char, target, encounter):
+                # run attack method with user selections
+                attack(selected_char, target)
+                break
+            else:
+                print("Enemy Not Adjacent")
+                break
         # defend selection case
         if selection == "defend":
             defend(selected_char)
@@ -275,6 +279,18 @@ def action_select(selected_char, encounter):
         else:
             print("Selection not recognized")
             continue
+
+def adjacent(character_1, character_2, encounter):
+    return (
+        encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 or  #char 2 above char 1
+        encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 or #char 2 below char 1
+        encounter.positions[character_2][1] == encounter.positions[character_1][1] -1 or #char 2 left of char 1
+        encounter.positions[character_2][1] == encounter.positions[character_1][1] +1 or #char 2 right of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 northeast of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) or #char 2 northwest of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 southeast of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) #char 2 southwest of char 1
+    )
 
 def defend(character):
     character.defend = True
@@ -369,6 +385,7 @@ def enumerate_enemies(enemies):
             enemy.name = enemy_type
         else:
             enemy.name = f"{enemy_type} {seen[enemy_type]}"
+            enemy.char = str(seen[enemy_type])
 
 class Encounter:
     def __init__(self, party, enemies, positions):
