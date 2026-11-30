@@ -4,7 +4,7 @@ import random
 import time
 import monster_creation
 from overworldTemplate import overworldTemplate
-from items import Item, Items
+from items import Item, Items, use_item
 from locations import locations
 from classes import *
 from combat_engine import Encounter, Bandit, combat
@@ -110,6 +110,9 @@ def handle_input():
 
         elif selection == "fight":
             initiate_combat()
+
+        elif selection == "item" or selection == "use":
+            handle_item_use()
 
         elif selection == "inventory" or selection == "bag":
             printInventory()
@@ -283,8 +286,8 @@ def sell():
             return
         user_inventory.gold = user_inventory.gold + (item[1].value.value * num_to_sell)
         conf_item_selection[0] = conf_item_selection[0] - num_to_sell
-        if conf_item_selection[0] == 0: #if player now has 0 of the item
-            del user_inventory[conf_item_index]
+        if conf_item_selection[0] <= 0: #if player now has 0 of the item
+            del user_inventory.items[conf_item_index]
         print("Sale Complete.")
                 
 def initiate_combat():
@@ -292,7 +295,38 @@ def initiate_combat():
     time.sleep(2)
     combat(Encounter(party,monster_creation.enemy_creation(1,1,1), positions = {}))
 
-
+def handle_item_use():
+    printInventory()
+    selection = input("Please Select an Item to use: ").strip().casefold()
+    conf_item_selection = None
+    conf_item_index = None
+    for index, item in enumerate(user_inventory.items):
+        if item[1].value.name.casefold() == selection:
+            conf_item_selection = item
+            conf_item_index = index
+            break
+    if conf_item_selection == None:
+        print("selection invalid.")
+        return
+    else:
+        char_selection = input("Select character to use item on:\n>").strip().casefold()
+        conf_char_selection = None
+        # if the input matches a character name in the party, lock in selection and proceed
+        for character in party:
+            if character.name.casefold() == char_selection:
+                conf_char_selection = character
+                break
+        if conf_char_selection == None:
+            print("selection invalid.")
+            return
+        else:
+            success = use_item(conf_item_selection[1],conf_char_selection) #send the item constant to the function to tell it which item to use, and then also which character to use it on
+            if(success == True):
+                conf_item_selection[0] = conf_item_selection[0] - 1
+                if conf_item_selection[0] <= 0:
+                    del user_inventory.items[conf_item_index]
+            else:
+                print("item use error")
 
 def main():
     setupMap()

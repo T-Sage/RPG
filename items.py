@@ -1,5 +1,5 @@
 from enum import Enum 
-
+import random
 class Item:
     def __init__(self, name, value):
         self.name = name
@@ -11,3 +11,20 @@ class Items(Enum): #A set of constants, with every item and their relevant attri
     POTION = Item("potion", 20)
     ANTIDOTE = Item("antidote", 50)
     BANDAGE = Item("bandage", 5)
+
+def use_item(item_used, character):
+    old_health = character.hp
+    if item_used == Items.POTION:
+        healing = 2
+        for i in range(2):
+            healing = healing + random.randint(1,4)
+        character.hp = character.hp + healing
+        if(character.hp > character.max_hp):
+            character.hp = character.max_hp
+        print(f"{character.name} was healed by {character.hp - old_health} hit points.")
+        return True
+    else:
+        print("No definition in use_item")
+        return False
+
+    
