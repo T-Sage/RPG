@@ -109,7 +109,7 @@ def handle_input():
             sys.exit(0)
 
         elif selection == "fight":
-            initiate_combat()
+            initiate_combat(player_x_coordinate, player_y_coordinate)
 
         elif selection == "item" or selection == "use":
             handle_item_use()
@@ -290,10 +290,10 @@ def sell():
             del user_inventory.items[conf_item_index]
         print("Sale Complete.")
                 
-def initiate_combat():
+def initiate_combat(x, y):
     print("You are being attacked!")
     time.sleep(2)
-    combat(Encounter(party,monster_creation.enemy_creation(1,1,1), positions = {}))
+    combat(Encounter(party,monster_creation.enemy_creation(overworldMap[x][y].index,1,1), positions = {}))
 
 def handle_item_use():
     printInventory()
