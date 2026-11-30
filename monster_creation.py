@@ -512,13 +512,44 @@ class Beholder_Zombie:
 #enemy_types [1][1] = Plains Biome, difficulty 2
 #enemy_types [1][2] = Plains Biome, difficulty 3
 
-enemy_types =  [[[None]],
-                [[None],[Bandit, Goblin_Minion, Zombie], [Bandit, Bandit_Crime_Lord, Goblin_Minion, Goblin_Warrior, Zombie, Beholder_Zombie], [Bandit_Captain, Bandit_Deceiver, Goblin_Warrior, Winged_Kobold, Beholder_Zombie], [Bandit_Captain, Bandit_Deceiver, Goblin_Warrior, Winged_Kobold, Beholder_Zombie]], 
-                [[None],[Bandit, Zombie, Ogre_Zombie, Flaming_Skeleton]],
-                [[None],[Bandit, Goblin_Warrior, Winged_Kobold, Beholder_Zombie]], 
-                [[None],[Skeleton, Bandit_Captain, Bandit_Deceiver, Bandit_Crime_Lord]]]
+enemy_types = [
+    [[None]],  # 0: Ocean (Unused)
+    [  # 1: Plains Biome (Bandits, Goblins, basic Undead)
+        [None],
+        [Bandit, Goblin_Minion, Zombie],  # Difficulty 1
+        [Bandit, Goblin_Warrior, Zombie, Skeleton],  # Difficulty 2
+        [Bandit, Bandit_Captain, Goblin_Warrior, Goblin_Boss, Warhorse_Skeleton],  # Difficulty 3
+        [Bandit_Captain, Bandit_Deceiver, Goblin_Boss, Goblin_Hexer, Ogre_Zombie],  # Difficulty 4
+        [Bandit_Deceiver, Bandit_Crime_Lord, Goblin_Hexer, Beholder_Zombie],  # Difficulty 5
+    ],
+    [  # 2: Forest Biome (Goblins, Ghouls, Zombies)
+        [None],
+        [Goblin_Minion, Kobold_Warrior, Zombie],  # Difficulty 1
+        [Goblin_Warrior, Ghoul, Zombie, Bandit],  # Difficulty 2
+        [Goblin_Boss, Goblin_Hexer, Ghoul, Ogre_Zombie],  # Difficulty 3
+        [Goblin_Hexer, Lacedon_Ghoul, Ogre_Zombie, Flaming_Skeleton],  # Difficulty 4
+        [Goblin_Hexer, Ogre_Zombie, Flaming_Skeleton, Beholder_Zombie],  # Difficulty 5
+    ],
+    [  # 3: Desert Biome (Kobolds, Skeletons, Bandits)
+        [None],
+        [Kobold_Warrior, Skeleton, Bandit],  # Difficulty 1
+        [Kobold_Warrior, Winged_Kobold, Skeleton, Zombie],  # Difficulty 2
+        [Winged_Kobold, Bandit_Captain, Skeleton, Warhorse_Skeleton],  # Difficulty 3
+        [Bandit_Captain, Bandit_Deceiver, Minotaur_Skeleton, Flaming_Skeleton],  # Difficulty 4
+        [Bandit_Deceiver, Bandit_Crime_Lord, Minotaur_Skeleton, Beholder_Zombie],  # Difficulty 5
+    ],
+    [  # 4: Mountain Biome (Heavier Undead, Kobolds, Elite Bandits)
+        [None],
+        [Kobold_Warrior, Skeleton, Bandit],  # Difficulty 1
+        [Winged_Kobold, Skeleton, Ghoul, Bandit_Captain],  # Difficulty 2
+        [Warhorse_Skeleton, Minotaur_Skeleton, Bandit_Captain, Ogre_Zombie],  # Difficulty 3
+        [Minotaur_Skeleton, Flaming_Skeleton, Bandit_Deceiver, Ogre_Zombie],  # Difficulty 4
+        [Flaming_Skeleton, Minotaur_Skeleton, Bandit_Crime_Lord, Beholder_Zombie],  # Difficulty 5
+    ],
+]
 
-difficulty_multiplier = [.85, 1.0, 1.1, 1.5]
+# Index 0 is None so difficulty 1-5 maps directly to indices 1-5
+difficulty_multiplier = [None, 0.85, 1.0, 1.15, 1.3, 1.5]
 
 def enemy_creation(zone: int, difficulty: int, level: int) -> list:
     enemies = []
