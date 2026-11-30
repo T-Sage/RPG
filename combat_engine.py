@@ -11,22 +11,19 @@ SELECT_SCREEN_WIDTH = 48
 SELECT_SCREEN_HEIGHT = 6
 SLCT_MIDPOINT = SELECT_SCREEN_WIDTH // 2
 
-# tile types for prototype_battle_grid
 GROUND = "."
 
-# information used by print_battle_grid 
-GRID_WIDTH = 24 # must be an even number
+GRID_WIDTH = 24
 GRID_HEIGHT = 11
 
 MIDPOINT = GRID_WIDTH // 2
 
-# information used by generate_starting_positions
-ENEMY_COL = (MIDPOINT- 4) - 1 
+ENEMY_COL = (MIDPOINT - 4) - 1
 PLAYER_COL = (MIDPOINT + 5) - 1
 STARTFROM_ROW = 2
 CHAR_SPACING = 2
 
-# takes party and enemies as arguments, and returns their position on a 24x11 battle grid
+
 def generate_starting_positions(party, enemies):
     positions = {}
 
@@ -40,7 +37,7 @@ def generate_starting_positions(party, enemies):
 
     return positions
 
-# takes encounter as an argument and then both creates and prints the battle grid
+
 def print_battle_grid(encounter):
     battle_grid = [[GROUND for i in range(GRID_WIDTH)] for i in range(GRID_HEIGHT)]
 
@@ -50,13 +47,12 @@ def print_battle_grid(encounter):
             battle_grid[row][col] = character.char
 
     for row in battle_grid:
-        print(" "  + " ".join(row))
+        print(" " + " ".join(row))
 
 
 def print_selection_screen(encounter):
     select_grid = [[" " for i in range(SELECT_SCREEN_WIDTH)] for i in range(SELECT_SCREEN_HEIGHT)]
     
-    # enemy information
     enemy_name1 = encounter.enemies[0].name
     enemy_name2 = encounter.enemies[1].name
     enemy_name3 = encounter.enemies[2].name
@@ -78,7 +74,6 @@ def print_selection_screen(encounter):
     select_grid[2][enemy_hp_offset:enemy_hp_offset + len(e3_hp_str)] = list(e3_hp_str)
     select_grid[3][enemy_hp_offset:enemy_hp_offset + len(e4_hp_str)] = list(e4_hp_str)
 
-    # ally information
     ally_name1 = encounter.party[0].name
     ally_name2 = encounter.party[1].name
     ally_name3 = encounter.party[2].name
@@ -101,7 +96,6 @@ def print_selection_screen(encounter):
     select_grid[2][party_hp_offset:party_hp_offset + len(p3_hp_str)] = list(p3_hp_str)
     select_grid[3][party_hp_offset:party_hp_offset + len(p4_hp_str)] = list(p4_hp_str)
 
-    # separator line
     select_grid[0][SLCT_MIDPOINT] = "|"
     select_grid[1][SLCT_MIDPOINT] = "|"
     select_grid[2][SLCT_MIDPOINT] = "|"
@@ -118,21 +112,16 @@ def print_selection_screen(encounter):
     print(border)
 
 
-# char_select takes encounter as an argument, and returns a selected character
-# user selects a character they'd like to make an action with using an input string
 def char_select(encounter):
-    # take input from user
     while True:
         char_selection = input("Select character to make an action:\n>").strip().casefold()
         conf_char_selection = None
         
-        # if the input matches a character name in the party, lock in selection and proceed
         for character in encounter.party:
             if character.name.casefold() == char_selection:
                 conf_char_selection = character
                 break
 
-        # error handling for outlier situations
         if conf_char_selection is None:
             print("Character not found.")
             continue 
@@ -147,50 +136,40 @@ def char_select(encounter):
 
     return conf_char_selection
 
-# enemy_select takes encounter as an argument, and returns a selected enemy
-# the user selects an enemy to attack via user input
-# the user must input an enemy name and a number if there are any duplicates
+
 def enemy_select(encounter):
-    # take input from user
     while True:
         enemy_selection = input("Select enemy to attack:\n>").strip().casefold()
         conf_enemy_selection = None
 
-        # make a list of names that have a "'name' + #" format
         matches = [
             enemy for enemy in encounter.enemies
             if enemy.name.casefold().startswith(enemy_selection + " ")
         ]
 
-        # if input matches an enemy in the list, proceed to attack phase
         for enemy in encounter.enemies:
             if enemy.name.casefold() == enemy_selection:
                 conf_enemy_selection = enemy
                 break
 
-        # special case for when user inputs the name of an enemy with duplicates but not the number
         if conf_enemy_selection is None and matches:
             number = input(f"Which {enemy_selection}? Type a number:\n>").strip()
 
-            # check if input is actually a number
             if not number.isdigit():
                 print("Enter a valid number.")
                 continue
 
             enemy_selection = f"{enemy_selection} {number}"
 
-            # lock in corrected input and proceed to attack phase
             for enemy in encounter.enemies:
                 if enemy.name.casefold() == enemy_selection:
                     conf_enemy_selection = enemy
                     break
 
-        # case for mis-input
         if conf_enemy_selection is None:
             print("Enemy not found.")
             continue
 
-        # case to handle dead enemy being targeted
         if conf_enemy_selection.alive == False:
             print(f"{conf_enemy_selection.name} is dead!")
             continue
@@ -199,41 +178,28 @@ def enemy_select(encounter):
 
     return conf_enemy_selection
 
-# TODO: make this function decriment a the movement speed of a character by 5 for every move,
-# and disallow characters with an available movement speed of 0 from moving
-# make it so it's not possible to occupy the same space as another character
-# make it so it's not possible to melee attack an enemy unless you're adjacent to them
-# solve map barriers. currently a character can cross the top of the map and appear at the bottom
-# like pacman!
+
 def move(selected_char, encounter):
-    # characters positions are saved "upside-down" i.e.: (y, x)
-    # for example figter's default position is (2, 16) zero indexed!
-    # meaning the fighter's initial location is 3 down from the top, and 17 to the right 
     print(selected_char.name + "'s position: " + str(encounter.positions[selected_char]))
-    
     pos_tuple = list(encounter.positions[selected_char])
 
     while True:
         mv_selection = input("Input up, down, left, right to move\n>").strip().lower()
 
-        if mv_selection == "up" or "down" or "left" or "right":
+        if mv_selection in ("up", "down", "left", "right"):
             if mv_selection == "up":
                 pos_tuple[0] -= 1
                 encounter.positions[selected_char] = pos_tuple
-
             if mv_selection == "down":
                 pos_tuple[0] += 1
                 encounter.positions[selected_char] = pos_tuple
-
             if mv_selection == "left":
                 pos_tuple[1] -= 1
                 encounter.positions[selected_char] = pos_tuple
-
             if mv_selection == "right":
                 pos_tuple[1] += 1
                 encounter.positions[selected_char] = pos_tuple
             break
-
         else:
             print("Invalid input")
             continue
@@ -242,72 +208,64 @@ def move(selected_char, encounter):
     print_selection_screen(encounter)
     return 0
 
+
 def action_select(selected_char, encounter):
     print(f"" + selected_char.name + "'s available actions:")
     print("Attack")
     print("Defend")
     print("Move")
-    #print("Return") # return option should be made available in the future.
 
     while True:
-        # take input from user
         selection = input(f"What will " + selected_char.name + " do?\n>").strip().casefold()
 
-        # attack selection case
         if selection == "attack":
-            # prompt user for the target of their attack
             target = enemy_select(encounter)
-            #check for adjacency
-            if adjacent(selected_char, target, encounter):
-                # run attack method with user selections
+            if in_attack_range(selected_char, target, encounter):
                 attack(selected_char, target)
                 break
             else:
-                print("Enemy Not Adjacent")
+                print(f"Enemy out of range! (Range: {getattr(selected_char, 'attack_range', 1)} tiles)")
                 break
-        # defend selection case
         if selection == "defend":
             defend(selected_char)
             print(f"{selected_char.name} is defending!")
             break
-
-        # move selection case
         if selection == "move":
             move(selected_char, encounter)
             break
-
+        if selection == "win":
+            encounter.win = True
+            encounter.complete = True
+            break
         else:
             print("Selection not recognized")
             continue
 
+
+def grid_distance(pos1, pos2):
+    # Chebyshev distance (allows orthogonal + diagonal distance up to range)
+    return max(abs(pos1[0] - pos2[0]), abs(pos1[1] - pos2[1]))
+
+
+def in_attack_range(attacker, target, encounter):
+    atk_range = getattr(attacker, "attack_range", 1)
+    dist = grid_distance(encounter.positions[attacker], encounter.positions[target])
+    return 0 < dist <= atk_range
+
+
 def adjacent(character_1, character_2, encounter):
-    return (
-        encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 or  #char 2 above char 1
-        encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 or #char 2 below char 1
-        encounter.positions[character_2][1] == encounter.positions[character_1][1] -1 or #char 2 left of char 1
-        encounter.positions[character_2][1] == encounter.positions[character_1][1] +1 or #char 2 right of char 1
-        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 northeast of char 1
-        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) or #char 2 northwest of char 1
-        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 southeast of char 1
-        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) #char 2 southwest of char 1
-    )
+    return grid_distance(encounter.positions[character_1], encounter.positions[character_2]) == 1
+
 
 def defend(character):
     character.defend = True
     character.turn = False
 
 
-# attack takes two characters as input, one attacker and one defender. first, the function sets 
-# the attacker's turn to false, then the function rolls a random number 1-20.
-# if the roll is 20, the attacker critically hits. else if the roll is under 20 
-# but still exceeds defender's ac, the attack hits. else the roll is less than the defender's ac
-# and the attacker misses
 def attack(attacker, defender):
     attacker.turn = False
     atk_roll = random.randint(1, 20)
 
-    # hack-ish system for disadvantage. strongly considering adding seperate methods to handle d20 rolls and 
-    # d20 rolls with disadvantage to keep the attack method a little cleaner
     if defender.defend == True:
         print(f"{attacker.name} has disadvantage!")
         atk_roll2 = random.randint(1, 20)
@@ -339,40 +297,138 @@ def attack(attacker, defender):
         print(f"{attacker.name} rolled a {atk_roll}! Miss!")
 
 
-#enemy_round iterates through each enemy in the encounter enemy list, decides a random target for them to attack, and then has the enemy attack that target.
-#After all enemies attack, the round restarts, and the .turn property of all characters and enemies are reset to true.
+def move_enemy_toward(enemy, target, encounter):
+    steps = getattr(enemy, "move_range", 3)
+    moved = 0
+
+    for _ in range(steps):
+        if in_attack_range(enemy, target, encounter):
+            break
+
+        er, ec = encounter.positions[enemy]
+        tr, tc = encounter.positions[target]
+
+        occupied = {
+            tuple(pos) for u, pos in encounter.positions.items()
+            if u.alive and u is not enemy
+        }
+
+        best_pos = None
+        best_dist = grid_distance((er, ec), (tr, tc))
+
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if dr == 0 and dc == 0:
+                    continue
+                nr, nc = er + dr, ec + dc
+                if 0 <= nr < GRID_HEIGHT and 0 <= nc < GRID_WIDTH and (nr, nc) not in occupied:
+                    dist = grid_distance((nr, nc), (tr, tc))
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_pos = (nr, nc)
+
+        if best_pos is not None:
+            encounter.positions[enemy] = best_pos
+            moved += 1
+        else:
+            break
+
+    return moved
+
+
 def enemy_round(encounter):
-    print(f"The enemies take their turn.")
+    print("The enemies take their turn.")
     time.sleep(1)
-    #every enemy is going to make an attack
+
     for enemy in encounter.enemies:
-        #if enemy is alive and has not gone
         if enemy.alive == True and enemy.turn == True:
-            # create a list of the valid targets by their index in the party list
-            valid_targets = []
-            # Check every party member in the list, if they are alive, add them to the valid target list
-            # valid_targets is a list of the indexes of valid targets in the party list. 
-            for index, character in enumerate(encounter.party):
-                if character.alive == True:
-                    valid_targets.append(index)
-            # Target is assigned an index from the party member list, randomly selected from the valid targets.
-            target = valid_targets[random.randint(0,len(valid_targets)-1)]
-            # encounter.party[target] is the party member being attacked
-            print(f"{enemy.name} is attacking {encounter.party[target].name}")
-            time.sleep(1)
-            attack(enemy, encounter.party[target])
-            time.sleep(1)
-    # after all enemy attacks happen, reset all .turn properties, as a new round is occuring
+            living_party = [c for c in encounter.party if c.alive == True]
+            if not living_party:
+                break
+
+            target = min(
+                living_party,
+                key=lambda c: grid_distance(encounter.positions[enemy], encounter.positions[c])
+            )
+
+            moved = move_enemy_toward(enemy, target, encounter)
+            if moved > 0:
+                print(f"{enemy.name} moves {moved} tile(s) toward {target.name}.")
+                time.sleep(1)
+
+            if in_attack_range(enemy, target, encounter):
+                print(f"{enemy.name} is attacking {target.name}")
+                time.sleep(1)
+                attack(enemy, target)
+                time.sleep(1)
+            else:
+                print(f"{enemy.name} is out of range to attack!")
+                enemy.turn = False
+                time.sleep(1)
+
     for character in encounter.party:
         character.turn = True
+        character.defend = False
+        if hasattr(character, "move_range"):
+            character.moves_left = character.move_range
     for enemy in encounter.enemies:
         enemy.turn = True
-    print(f"Enemy turn over.")
+        enemy.defend = False
+
+    print("Enemy turn over.")
     time.sleep(1)
 
 
-# enumerate_enemies adds a space followed by an integer to the name string of an enemy
-# for each duplicate enemy in the list of enemies of an encounter, starting from 1
+def enemy_single_step_gui(enemy, encounter):
+    logs = []
+    if not (enemy.alive and enemy.turn):
+        return logs
+
+    living_party = [c for c in encounter.party if c.alive]
+    if not living_party:
+        return logs
+
+    target = min(
+        living_party,
+        key=lambda c: grid_distance(encounter.positions[enemy], encounter.positions[c])
+    )
+
+    moved = move_enemy_toward(enemy, target, encounter)
+    if moved > 0:
+        logs.append(f"{enemy.name} moves {moved} tile(s) toward {target.name}.")
+
+    if in_attack_range(enemy, target, encounter):
+        old_hp = target.hp
+        attack(enemy, target)
+        dmg = old_hp - target.hp
+        if dmg > 0:
+            logs.append(f"{enemy.name} hits {target.name} for {dmg} dmg!")
+        else:
+            logs.append(f"{enemy.name} misses {target.name}!")
+    else:
+        enemy.turn = False
+        logs.append(f"{enemy.name} is out of range of {target.name}.")
+
+    return logs
+
+
+def enemy_round_gui(encounter):
+    logs = []
+    for enemy in encounter.enemies:
+        logs.extend(enemy_single_step_gui(enemy, encounter))
+
+    for c in encounter.party:
+        c.turn = True
+        c.defend = False
+        if hasattr(c, "move_range"):
+            c.moves_left = c.move_range
+    for e in encounter.enemies:
+        e.turn = True
+        e.defend = False
+
+    return logs
+
+
 def enumerate_enemies(enemies):
     counts = Counter(type(enemy).__name__ for enemy in enemies)
     seen = Counter()
@@ -385,7 +441,8 @@ def enumerate_enemies(enemies):
             enemy.name = enemy_type
         else:
             enemy.name = f"{enemy_type} {seen[enemy_type]}"
-            enemy.char = str(seen[enemy_type])
+            enemy.char = f"{enemy.char}{seen[enemy_type]}"
+
 
 class Encounter:
     def __init__(self, party, enemies, positions):
@@ -395,12 +452,14 @@ class Encounter:
         self.win = False
         self.complete = False
 
+
 def test_encounter():
     party = [Fighter(), Wizard(), Rogue(), Cleric()]
     enemies = [Bandit(), Bandit(), Bandit(), Bandit()]
     positions = generate_starting_positions(party, enemies)
 
     return Encounter(party, enemies, positions)
+
 
 class Bandit:
     def __init__(self):
@@ -415,6 +474,9 @@ class Bandit:
         self.turn = True
         self.char = "B"
         self.defend = False
+        self.move_range = 3
+        self.attack_range = 1
+
 
 class Fighter:
     def __init__(self):
@@ -429,6 +491,10 @@ class Fighter:
         self.turn = True
         self.char = "F"
         self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 1
+
 
 class Rogue:
     def __init__(self):
@@ -443,6 +509,10 @@ class Rogue:
         self.turn = True
         self.char = "R"
         self.defend = False
+        self.move_range = 4
+        self.moves_left = self.move_range
+        self.attack_range = 1
+
 
 class Wizard:
     def __init__(self):
@@ -457,6 +527,10 @@ class Wizard:
         self.turn = True
         self.char = "W"
         self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 6
+
 
 class Cleric:
     def __init__(self):
@@ -471,6 +545,10 @@ class Cleric:
         self.turn = True
         self.char = "C"
         self.defend = False
+        self.move_range = 2
+        self.moves_left = self.move_range
+        self.attack_range = 1
+
 
 class Weapon:
     def __init__(self, name, bonus_atk, bonus_dmg_die, bonus_dmg):
@@ -479,63 +557,54 @@ class Weapon:
         self.bonus_dmg_die = bonus_dmg_die
         self.bonus_dmg = bonus_dmg
 
-#Example weapon subclasses
+
 class IronSword(Weapon):
     def __init__(self):
         super().__init__("Iron Sword", 0, 10, 5)
+
 
 class WoodenStaff(Weapon):
     def __init__(self):
         super().__init__("Wooden Staff", 0, 10, 2)
 
+
 class Dagger(Weapon):
     def __init__(self):
         super().__init__("Dagger", 0, 10, 4)
-        
-# Function to equip a weapon to any of your teammate's character objects
+
+
 def equip_weapon(character, weapon):
     character.atk_bonus += weapon.bonus_atk
     character.damage_die = weapon.bonus_dmg_die
     character.damage_bonus += weapon.bonus_dmg
     print(f"{character.name} equipped the {weapon.name}!")
 
-#takes in an encounter object
+
 def combat(encounter):
-        # load encounter and enumerate duplicate enemies
     enumerate_enemies(encounter.enemies)
     encounter.positions = generate_starting_positions(encounter.party, encounter.enemies)
     
-    # core game loop
     while True:
-
-        # check if the encounter is complete. If it is, break
         if encounter.complete == True:
             break
 
-        # print the screens
         print_battle_grid(encounter)
         print_selection_screen(encounter)
 
-        # attack and defend loop. at any point in the loop if all enemies are dead,
-        # set encounter to complete and break
         while True:
             if all(enemies.alive == False for enemies in encounter.enemies):
                 encounter.win = True
                 encounter.complete = True
                 break
-            # select a character, and then an action for the selected character
             selected_char = char_select(encounter)
             action_select(selected_char, encounter)
 
-            # if all party members have taken their turn, proceed to enemy round
             if all(characters.turn == False or characters.alive == False for characters in encounter.party):
                 break
-        # win condition check
         if all(enemies.alive == False for enemies in encounter.enemies):
             encounter.win = True
             encounter.complete = True
-            break
-        # enemy round
+            return True
         enemy_round(encounter)
 
         for character in encounter.party:
@@ -547,56 +616,48 @@ def combat(encounter):
     else:
         print("You Lose.")
 
+
 def main():
-    # load encounter and enumerate duplicate enemies
     encounter = test_encounter()
     enumerate_enemies(encounter.enemies)
     
-    # core game loop
     while True:
-
-        # check if the encounter is complete. If it is, break
         if encounter.complete == True:
             break
 
-        # print the screens
         print_battle_grid(encounter)
         print_selection_screen(encounter)
 
-        # attack and defend loop. at any point in the loop if all enemies are dead,
-        # set encounter to complete and break
         while True:
             if all(enemies.alive == False for enemies in encounter.enemies):
                 encounter.win = True
                 encounter.complete = True
                 break
 
-            # select a character, and then an action for the selected character
             selected_char = char_select(encounter)
             action_select(selected_char, encounter)
 
-            # if all party members have taken their turn, proceed to enemy round
             if all(characters.turn == False or characters.alive == False for characters in encounter.party):
                 break
 
-        # win condition check
         if all(enemies.alive == False for enemies in encounter.enemies):
             encounter.win = True
             encounter.complete = True
             break
 
-        # enemy round
         enemy_round(encounter)
 
-        # reset party member turns for next player round and defend flag
         for character in encounter.party:
             character.turn = True
             character.defend = False
 
     if encounter.win == True:
         print("You win!")
+        return True
     else:
         print("You Lose.")
+        return False
+
 
 if __name__ == "__main__":
     main()

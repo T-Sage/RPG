@@ -3,11 +3,11 @@ import math
 # --- HELPER DERIVATION FUNCTIONS ---
 
 def calc_mod(score: int) -> int:
-    """Calculates ability modifier: floor((score - 10) / 2)[cite: 1, 3]"""
+    """Calculates ability modifier: floor((score - 10) / 2)"""
     return math.floor((score - 10) / 2)
 
 def calc_pb(level: int) -> int:
-    """Calculates proficiency bonus based on character level[cite: 4]"""
+    """Calculates proficiency bonus based on character level"""
     return math.ceil(1 + (level / 4))
 
 
@@ -19,9 +19,6 @@ class Barbarian:
         str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -33,6 +30,10 @@ class Barbarian:
         self.damage_bonus = str_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 2
+        self.moves_left = self.move_range
+        self.attack_range = 1
         self.char = 'B'
 
 
@@ -41,11 +42,8 @@ class Bard:
         if scores is None:
             scores = {"STR": 8, "DEX": 14, "CON": 12, "INT": 13, "WIS": 10, "CHA": 15}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
         cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
@@ -58,6 +56,10 @@ class Bard:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 4
         self.char = 'D'
 
 
@@ -66,12 +68,9 @@ class Cleric:
         if scores is None:
             scores = {"STR": 14, "DEX": 10, "CON": 13, "INT": 8, "WIS": 15, "CHA": 12}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
         wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -83,6 +82,10 @@ class Cleric:
         self.damage_bonus = wis_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 2
+        self.moves_left = self.move_range
+        self.attack_range = 1
         self.char = 'C'
 
 
@@ -91,12 +94,9 @@ class Druid:
         if scores is None:
             scores = {"STR": 8, "DEX": 12, "CON": 14, "INT": 13, "WIS": 15, "CHA": 10}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
         wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -108,6 +108,10 @@ class Druid:
         self.damage_bonus = wis_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 4
         self.char = 'D'
 
 
@@ -117,11 +121,7 @@ class Fighter:
             scores = {"STR": 15, "DEX": 13, "CON": 14, "INT": 10, "WIS": 12, "CHA": 8}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -133,19 +133,21 @@ class Fighter:
         self.damage_bonus = str_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 1
         self.char = 'F'
+
 
 class Monk:
     def __init__(self, name: str = "Monk", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 15, "CON": 13, "INT": 8, "WIS": 14, "CHA": 12}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
         wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -157,7 +159,12 @@ class Monk:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 4
+        self.moves_left = self.move_range
+        self.attack_range = 1
         self.char = 'M'
+
 
 class Paladin:
     def __init__(self, name: str = "Paladin", level: int = 1, scores: dict = None):
@@ -165,11 +172,7 @@ class Paladin:
             scores = {"STR": 15, "DEX": 10, "CON": 13, "INT": 8, "WIS": 12, "CHA": 14}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -181,6 +184,10 @@ class Paladin:
         self.damage_bonus = str_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 2
+        self.moves_left = self.move_range
+        self.attack_range = 1
         self.char = 'P'
 
 
@@ -189,12 +196,8 @@ class Ranger:
         if scores is None:
             scores = {"STR": 12, "DEX": 15, "CON": 13, "INT": 8, "WIS": 14, "CHA": 10}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -206,6 +209,10 @@ class Ranger:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 4
+        self.moves_left = self.move_range
+        self.attack_range = 6
         self.char = 'R'
 
 
@@ -214,12 +221,8 @@ class Rogue:
         if scores is None:
             scores = {"STR": 8, "DEX": 15, "CON": 12, "INT": 13, "WIS": 10, "CHA": 14}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -231,6 +234,10 @@ class Rogue:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 4
+        self.moves_left = self.move_range
+        self.attack_range = 1
         self.char = 'E'
 
 
@@ -239,11 +246,8 @@ class Sorcerer:
         if scores is None:
             scores = {"STR": 8, "DEX": 13, "CON": 14, "INT": 10, "WIS": 12, "CHA": 15}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
         cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
@@ -256,6 +260,10 @@ class Sorcerer:
         self.damage_bonus = cha_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 6
         self.char = 'S'
 
 
@@ -264,11 +272,8 @@ class Warlock:
         if scores is None:
             scores = {"STR": 8, "DEX": 13, "CON": 14, "INT": 12, "WIS": 10, "CHA": 15}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
         cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
@@ -281,6 +286,10 @@ class Warlock:
         self.damage_bonus = cha_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 6
         self.char = 'L'
 
 
@@ -289,12 +298,9 @@ class Wizard:
         if scores is None:
             scores = {"STR": 8, "DEX": 14, "CON": 13, "INT": 15, "WIS": 12, "CHA": 10}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
         int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -306,4 +312,8 @@ class Wizard:
         self.damage_bonus = int_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+        self.move_range = 3
+        self.moves_left = self.move_range
+        self.attack_range = 6
         self.char = 'W'

@@ -6,7 +6,7 @@ import monster_creation
 from overworldTemplate import overworldTemplate
 from items import Item, Items, use_item
 from locations import locations
-from classes import *
+from character_creation import *
 from combat_engine import Encounter, Bandit, combat
 OVERWORLD_HEIGHT = 50
 OVERWORLD_WIDTH = 50
@@ -291,10 +291,37 @@ def sell():
         print("Sale Complete.")
                 
 def initiate_combat(x, y):
+    zone_index = overworldMap[y][x].index
+    if not (1 <= zone_index <= 4):
+        print("There are no enemies to fight here.")
+        return
+
     print("You are being attacked!")
     time.sleep(2)
-    combat(Encounter(party,monster_creation.enemy_creation(overworldMap[x][y].index,1,1), positions = {}))
 
+    enemies = monster_creation.enemy_creation(zone_index, 1, 1)
+
+    possible_drops = []
+    for enemy in enemies:
+        possible_drops.extend(enemy.item_drops)
+
+    victory = combat(Encounter(party, enemies, positions={}))
+
+    if possible_drops and victory:  # Check if there are any possible drops and the player won
+        reward_item = random.choice(possible_drops)
+
+        added = False
+        for inv_entry in user_inventory.items:
+            if inv_entry[1] == reward_item:
+                inv_entry[0] += 1
+                added = True
+                break
+
+        if not added:
+            user_inventory.items.append([1, reward_item])
+
+        print(f"Victory! You found 1 {reward_item.value.name}!")
+        print_map()
 def handle_item_use():
     printInventory()
     selection = input("Please Select an Item to use: ").strip().casefold()
