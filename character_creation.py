@@ -276,7 +276,8 @@ class Rogue:
         self.damage_bonus = dex_mod
         self.weapon = Weapons.RAPIER.value
         self.alive = True
-        self.turn = Trueself.defend = False
+        self.turn = True
+        self.defend = False
         self.char = "RO"
         
     def get_total_attack_bonus(self) -> int:

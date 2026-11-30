@@ -2,9 +2,9 @@ from enum import Enum
 
 #Define what a weapon class looks like
 class Weapon:
-    def __init__(self, name, type, attack_bonus, damage_die, damage_bonus, damage_type):
+    def __init__(self, name, weapon_type, attack_bonus, damage_die, damage_bonus, damage_type):
         self.name = name
-        self.type = type
+        self.type = weapon_type
         self.attack_bonus = attack_bonus
         self.damage_die = damage_die
         self.damage_bonus = damage_bonus
