@@ -1,4 +1,5 @@
 #The overworld's height, the overworld's width, and the number of tiles the party can see in any direction.
+import dialogue
 import sys
 import random
 import time
@@ -124,6 +125,8 @@ def handle_input():
             player_view()
 
         #debug commands
+        elif selection == "dialogue":
+            dialogue.dialogue(dialogue.TEST_DIALOGUE)
         elif selection == "damage":
             char_selection = input("Select character to damage:\n>").strip().casefold()
             conf_char_selection = None
