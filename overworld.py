@@ -103,6 +103,7 @@ def handle_input():
         tutorial_status[0] = False
     while True:
         selection = input().strip().casefold()
+
         # menu options
         #if selection == "menu": print out a menu, or something like that.
         if selection == "quit":
@@ -149,6 +150,7 @@ def handle_input():
                 continue #nonsuccessful move, so loop again
             else:
                 player_y_coordinate = player_y_coordinate - 1
+                random_combat_generation()
                 break #successful move, leave loop
         elif selection == "e" or selection == "east":
             print(2)
@@ -157,6 +159,7 @@ def handle_input():
                 continue #nonsuccessful move, so loop again
             else:
                 player_x_coordinate = player_x_coordinate + 1
+                random_combat_generation()
                 break
         elif selection == "s" or selection == "south":
             print(3)
@@ -165,6 +168,7 @@ def handle_input():
                 continue #nonsuccessful move, so loop again
             else:
                 player_y_coordinate = player_y_coordinate + 1
+                random_combat_generation()
                 break
         elif selection == "w" or selection == "west":
             print(4)
@@ -173,6 +177,7 @@ def handle_input():
                 continue #nonsuccessful move, so loop again
             else:
                 player_x_coordinate = player_x_coordinate - 1
+                random_combat_generation()
                 break
         else:
             print("Invalid command, please try again.")
@@ -290,7 +295,11 @@ def sell():
         if conf_item_selection[0] <= 0: #if player now has 0 of the item
             del user_inventory.items[conf_item_index]
         print("Sale Complete.")
-                
+
+def random_combat_generation():
+    if random.randint(1,15) == 5:
+        initiate_combat(player_x_coordinate, player_y_coordinate)
+
 def initiate_combat(x, y):
     zone_index = overworldMap[y][x].index
     if not (1 <= zone_index <= 4):
