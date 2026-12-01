@@ -283,10 +283,10 @@ def action_select(selected_char, encounter):
 
 def adjacent(character_1, character_2, encounter):
     return (
-        encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 or  #char 2 above char 1
-        encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 or #char 2 below char 1
-        encounter.positions[character_2][1] == encounter.positions[character_1][1] -1 or #char 2 left of char 1
-        encounter.positions[character_2][1] == encounter.positions[character_1][1] +1 or #char 2 right of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1]) or  #char 2 above char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1]) or #char 2 below char 1
+        (encounter.positions[character_2][1] == encounter.positions[character_1][1] -1 and encounter.positions[character_2][0] == encounter.positions[character_1][0]) or #char 2 left of char 1
+        (encounter.positions[character_2][1] == encounter.positions[character_1][1] +1 and encounter.positions[character_2][0] == encounter.positions[character_1][0]) or #char 2 right of char 1
         (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 northeast of char 1
         (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) or #char 2 northwest of char 1
         (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 southeast of char 1
