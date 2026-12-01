@@ -212,6 +212,7 @@ def entered_town(town):
         elif selection == "rest":
             for character in party:
                 character.hp = character.max_hp
+                character.alive = True
             print("You rest at the inn. HP Restored.")
         elif selection == "exit":
             player_view()
@@ -308,20 +309,32 @@ def initiate_combat(x, y):
     victory = combat(Encounter(party, enemies, positions={}))
 
     if possible_drops and victory:  # Check if there are any possible drops and the player won
-        reward_item = random.choice(possible_drops)
+        rewards = []
+        num_rewards = random.randint(0,2)
+        #print(f"num_rewards = {num_rewards}") #debug print statement.
+        for i in range(num_rewards):
 
-        added = False
-        for inv_entry in user_inventory.items:
-            if inv_entry[1] == reward_item:
-                inv_entry[0] += 1
-                added = True
-                break
+            reward_item = random.choice(possible_drops)
+            rewards.append(reward_item) #track that the item was awarded in a list
+            added = False
+            for inv_entry in user_inventory.items:
+                if inv_entry[1] == reward_item:
+                    inv_entry[0] += 1
+                    added = True
+                    break
 
-        if not added:
-            user_inventory.items.append([1, reward_item])
+            if not added:
+                user_inventory.items.append([1, reward_item])
+            
 
-        print(f"Victory! You found 1 {reward_item.value.name}!")
-        print_map()
+        print(f"Victory! ", end = "")
+        if rewards: #if rewards list is not empty
+            print("Rewards: ", end="")
+            for item in rewards:
+                print(f"1 {item.value.name}, ", end="")
+        print() #add newline
+        player_view()
+
 def handle_item_use():
     printInventory()
     selection = input("Please Select an Item to use: ").strip().casefold()

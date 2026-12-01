@@ -258,7 +258,8 @@ def action_select(selected_char, encounter):
             # prompt user for the target of their attack
             target = enemy_select(encounter)
             #check for adjacency
-            if adjacent(selected_char, target, encounter):
+            # if adjacent(selected_char, target, encounter):
+            if True:
                 # run attack method with user selections
                 attack(selected_char, target)
                 break
@@ -505,9 +506,11 @@ def combat(encounter):
         # load encounter and enumerate duplicate enemies
     enumerate_enemies(encounter.enemies)
     encounter.positions = generate_starting_positions(encounter.party, encounter.enemies)
-    
     # core game loop
     while True:
+        
+        for character in encounter.party:
+            character.turn = True
 
         # check if the encounter is complete. If it is, break
         if encounter.complete == True:
@@ -540,7 +543,6 @@ def combat(encounter):
         enemy_round(encounter)
 
         for character in encounter.party:
-            character.turn = True
             character.defend = False
 
     if encounter.win == True:
