@@ -35,6 +35,7 @@ class Bandit:
         self.defend = False
         self.char = 'B'
         self.item_drops = [Items.BANDAGE, Items.POTION]
+        self.experience = 50
 
 
 class Bandit_Captain:
@@ -58,6 +59,7 @@ class Bandit_Captain:
         self.defend = False
         self.char = 'C'
         self.item_drops = [Items.POTION, Items.GOLD_POUCH]
+        self.experience = 100
 
 
 class Bandit_Deceiver:
@@ -81,6 +83,7 @@ class Bandit_Deceiver:
         self.defend = False
         self.char = 'D'
         self.item_drops = [Items.SMOKE_BOMB, Items.HI_POTION]
+        self.experience = 300
 
 
 class Bandit_Crime_Lord:
@@ -104,6 +107,7 @@ class Bandit_Crime_Lord:
         self.turn = True
         self.char = 'L'
         self.item_drops = [Items.ELIXIR, Items.GOLD_POUCH, Items.HI_POTION]
+        self.experience = 500
 
 
 class Ghoul:
@@ -127,6 +131,7 @@ class Ghoul:
         self.defend = False
         self.char = 'G'
         self.item_drops = [Items.ANTIDOTE, Items.BONE_DUST]
+        self.experience = 75
 
 
 class Lacedon_Ghoul:
@@ -150,6 +155,7 @@ class Lacedon_Ghoul:
         self.defend = False
         self.char = 'G'
         self.item_drops = [Items.ANTIDOTE, Items.POTION]
+        self.experience = 100
 
 
 class Goblin_Minion:
@@ -173,6 +179,7 @@ class Goblin_Minion:
         self.defend = False
         self.char = 'M'
         self.item_drops = [Items.GOBLIN_EAR, Items.BANDAGE]
+        self.experience = 25
 
 
 class Goblin_Warrior:
@@ -196,6 +203,7 @@ class Goblin_Warrior:
         self.defend = False
         self.char = 'W'
         self.item_drops = [Items.GOBLIN_EAR, Items.POTION]
+        self.experience = 50
 
 
 class Goblin_Boss:
@@ -219,6 +227,7 @@ class Goblin_Boss:
         self.defend = False
         self.char = 'Q'
         self.item_drops = [Items.GOBLIN_EAR, Items.GOLD_POUCH, Items.POTION]
+        self.experience = 150
 
 
 class Goblin_Hexer:
@@ -242,6 +251,7 @@ class Goblin_Hexer:
         self.defend = False
         self.char = 'H'
         self.item_drops = [Items.ANTIDOTE, Items.HI_POTION, Items.CURSED_AMULET]
+        self.experience = 200
 
 
 class Kobold_Warrior:
@@ -265,6 +275,7 @@ class Kobold_Warrior:
         self.defend = False
         self.char = 'K'
         self.item_drops = [Items.BANDAGE, Items.SMOKE_BOMB]
+        self.experience = 50
 
 
 class Winged_Kobold:
@@ -288,6 +299,7 @@ class Winged_Kobold:
         self.defend = False
         self.char = 'P'
         self.item_drops = [Items.POTION, Items.DRAGON_SCALE]
+        self.experience = 75
 
 
 class Skeleton:
@@ -311,6 +323,7 @@ class Skeleton:
         self.defend = False
         self.char = 'S'
         self.item_drops = [Items.BONE_DUST, Items.BANDAGE]
+        self.experience = 50
 
 
 class Warhorse_Skeleton:
@@ -334,6 +347,7 @@ class Warhorse_Skeleton:
         self.defend = False
         self.char = 'T'
         self.item_drops = [Items.BONE_DUST, Items.POTION]
+        self.experience = 75
 
 
 class Minotaur_Skeleton:
@@ -357,6 +371,7 @@ class Minotaur_Skeleton:
         self.defend = False
         self.char = 'M'
         self.item_drops = [Items.BONE_DUST, Items.HI_POTION]
+        self.experience = 150
 
 
 class Flaming_Skeleton:
@@ -380,6 +395,7 @@ class Flaming_Skeleton:
         self.defend = False
         self.char = 'F'
         self.item_drops = [Items.BONE_DUST, Items.CURSED_AMULET, Items.HI_POTION]
+        self.experience = 200
 
 
 class Zombie:
@@ -403,6 +419,7 @@ class Zombie:
         self.defend = False
         self.char = 'Z'
         self.item_drops = [Items.BANDAGE, Items.ANTIDOTE]
+        self.experience = 50
 
 
 class Ogre_Zombie:
@@ -426,6 +443,7 @@ class Ogre_Zombie:
         self.defend = False
         self.char = 'O'
         self.item_drops = [Items.POTION, Items.HI_POTION]
+        self.experience = 300
 
 
 class Beholder_Zombie:
@@ -449,6 +467,7 @@ class Beholder_Zombie:
         self.defend = False
         self.char = 'B'
         self.item_drops = [Items.ELIXIR, Items.CURSED_AMULET, Items.DRAGON_SCALE]
+        self.experience = 300
 
 #enemy_types [1] = Plains Biome
 #enemy_types [2] = Forest Biome
