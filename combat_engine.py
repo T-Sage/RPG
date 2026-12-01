@@ -404,6 +404,7 @@ def test_encounter():
 
     return Encounter(party, enemies, positions)
 
+"""
 class Bandit:
     def __init__(self):
         self.name = "Bandit"
@@ -473,6 +474,7 @@ class Cleric:
         self.turn = True
         self.char = "C"
         self.defend = False
+"""
 
 class Weapon:
     def __init__(self, name, bonus_atk, bonus_dmg_die, bonus_dmg):

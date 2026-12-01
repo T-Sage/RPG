@@ -6,7 +6,7 @@ import monster_creation
 from overworldTemplate import overworldTemplate
 from items import Item, Items, use_item
 from locations import locations
-from classes import *
+from character_creation import *
 from combat_engine import Encounter, Bandit, combat
 OVERWORLD_HEIGHT = 50
 OVERWORLD_WIDTH = 50
