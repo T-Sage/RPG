@@ -1,16 +1,15 @@
 import math
 import random
-
-# from sqlalchemy import null
+from items import Items
 
 # --- HELPER DERIVATION FUNCTIONS ---
 
 def calc_mod(score: int) -> int:
-    """Calculates ability modifier: floor((score - 10) / 2)[cite: 1, 3]"""
+    """Calculates ability modifier: floor((score - 10) / 2)"""
     return math.floor((score - 10) / 2)
 
 def calc_pb(level: int) -> int:
-    """Calculates proficiency bonus based on character level[cite: 4]"""
+    """Calculates proficiency bonus based on character level"""
     return math.ceil(1 + (level / 4))
 
 
@@ -22,9 +21,6 @@ class Bandit:
         str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -38,6 +34,7 @@ class Bandit:
         self.turn = True
         self.defend = False
         self.char = 'B'
+        self.item_drops = [Items.BANDAGE, Items.POTION]
 
 
 class Bandit_Captain:
@@ -45,12 +42,8 @@ class Bandit_Captain:
         if scores is None:
             scores = {"STR": 15, "DEX": 16, "CON": 14, "INT": 14, "WIS": 11, "CHA": 14}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -64,18 +57,16 @@ class Bandit_Captain:
         self.turn = True
         self.defend = False
         self.char = 'C'
+        self.item_drops = [Items.POTION, Items.GOLD_POUCH]
+
 
 class Bandit_Deceiver:
     def __init__(self, name: str = "Bandit Deceiver", level: int = 7, scores: dict = None):
         if scores is None:
             scores = {"STR": 8, "DEX": 16, "CON": 14, "INT": 17, "WIS": 12, "CHA": 16}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -89,8 +80,7 @@ class Bandit_Deceiver:
         self.turn = True
         self.defend = False
         self.char = 'D'
-
-        
+        self.item_drops = [Items.SMOKE_BOMB, Items.HI_POTION]
 
 
 class Bandit_Crime_Lord:
@@ -98,12 +88,8 @@ class Bandit_Crime_Lord:
         if scores is None:
             scores = {"STR": 10, "DEX": 20, "CON": 14, "INT": 18, "WIS": 14, "CHA": 15}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -116,6 +102,8 @@ class Bandit_Crime_Lord:
         self.alive = True
         self.defend = False
         self.turn = True
+        self.char = 'L'
+        self.item_drops = [Items.ELIXIR, Items.GOLD_POUCH, Items.HI_POTION]
 
 
 class Ghoul:
@@ -123,12 +111,8 @@ class Ghoul:
         if scores is None:
             scores = {"STR": 13, "DEX": 15, "CON": 10, "INT": 7, "WIS": 10, "CHA": 6}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -142,6 +126,7 @@ class Ghoul:
         self.turn = True
         self.defend = False
         self.char = 'G'
+        self.item_drops = [Items.ANTIDOTE, Items.BONE_DUST]
 
 
 class Lacedon_Ghoul:
@@ -149,12 +134,8 @@ class Lacedon_Ghoul:
         if scores is None:
             scores = {"STR": 13, "DEX": 15, "CON": 10, "INT": 7, "WIS": 10, "CHA": 6}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -168,6 +149,7 @@ class Lacedon_Ghoul:
         self.turn = True
         self.defend = False
         self.char = 'G'
+        self.item_drops = [Items.ANTIDOTE, Items.POTION]
 
 
 class Goblin_Minion:
@@ -175,12 +157,8 @@ class Goblin_Minion:
         if scores is None:
             scores = {"STR": 8, "DEX": 15, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -194,6 +172,7 @@ class Goblin_Minion:
         self.turn = True
         self.defend = False
         self.char = 'M'
+        self.item_drops = [Items.GOBLIN_EAR, Items.BANDAGE]
 
 
 class Goblin_Warrior:
@@ -201,12 +180,8 @@ class Goblin_Warrior:
         if scores is None:
             scores = {"STR": 8, "DEX": 15, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -220,18 +195,16 @@ class Goblin_Warrior:
         self.turn = True
         self.defend = False
         self.char = 'W'
+        self.item_drops = [Items.GOBLIN_EAR, Items.POTION]
+
 
 class Goblin_Boss:
     def __init__(self, name: str = "Goblin Boss", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 15, "CON": 10, "INT": 10, "WIS": 8, "CHA": 10}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -245,18 +218,16 @@ class Goblin_Boss:
         self.turn = True
         self.defend = False
         self.char = 'Q'
+        self.item_drops = [Items.GOBLIN_EAR, Items.GOLD_POUCH, Items.POTION]
+
 
 class Goblin_Hexer:
     def __init__(self, name: str = "Goblin Hexer", level: int = 3, scores: dict = None):
         if scores is None:
             scores = {"STR": 8, "DEX": 16, "CON": 12, "INT": 16, "WIS": 10, "CHA": 10}
 
-        str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
         int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -270,6 +241,7 @@ class Goblin_Hexer:
         self.turn = True
         self.defend = False
         self.char = 'H'
+        self.item_drops = [Items.ANTIDOTE, Items.HI_POTION, Items.CURSED_AMULET]
 
 
 class Kobold_Warrior:
@@ -277,12 +249,8 @@ class Kobold_Warrior:
         if scores is None:
             scores = {"STR": 7, "DEX": 15, "CON": 9, "INT": 8, "WIS": 7, "CHA": 8}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -296,6 +264,7 @@ class Kobold_Warrior:
         self.turn = True
         self.defend = False
         self.char = 'K'
+        self.item_drops = [Items.BANDAGE, Items.SMOKE_BOMB]
 
 
 class Winged_Kobold:
@@ -303,12 +272,8 @@ class Winged_Kobold:
         if scores is None:
             scores = {"STR": 7, "DEX": 16, "CON": 9, "INT": 8, "WIS": 7, "CHA": 8}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -322,6 +287,7 @@ class Winged_Kobold:
         self.turn = True
         self.defend = False
         self.char = 'P'
+        self.item_drops = [Items.POTION, Items.DRAGON_SCALE]
 
 
 class Skeleton:
@@ -329,12 +295,8 @@ class Skeleton:
         if scores is None:
             scores = {"STR": 10, "DEX": 16, "CON": 15, "INT": 6, "WIS": 8, "CHA": 5}
 
-        str_mod = calc_mod(scores["STR"])
         dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -348,6 +310,8 @@ class Skeleton:
         self.turn = True
         self.defend = False
         self.char = 'S'
+        self.item_drops = [Items.BONE_DUST, Items.BANDAGE]
+
 
 class Warhorse_Skeleton:
     def __init__(self, name: str = "Warhorse Skeleton", level: int = 1, scores: dict = None):
@@ -355,11 +319,7 @@ class Warhorse_Skeleton:
             scores = {"STR": 18, "DEX": 12, "CON": 15, "INT": 2, "WIS": 8, "CHA": 5}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -373,6 +333,7 @@ class Warhorse_Skeleton:
         self.turn = True
         self.defend = False
         self.char = 'T'
+        self.item_drops = [Items.BONE_DUST, Items.POTION]
 
 
 class Minotaur_Skeleton:
@@ -381,11 +342,7 @@ class Minotaur_Skeleton:
             scores = {"STR": 18, "DEX": 11, "CON": 15, "INT": 6, "WIS": 8, "CHA": 5}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -399,18 +356,16 @@ class Minotaur_Skeleton:
         self.turn = True
         self.defend = False
         self.char = 'M'
+        self.item_drops = [Items.BONE_DUST, Items.HI_POTION]
+
 
 class Flaming_Skeleton:
     def __init__(self, name: str = "Flaming Skeleton", level: int = 3, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 14, "CON": 15, "INT": 10, "WIS": 15, "CHA": 8}
 
-        str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
         wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -424,6 +379,8 @@ class Flaming_Skeleton:
         self.turn = True
         self.defend = False
         self.char = 'F'
+        self.item_drops = [Items.BONE_DUST, Items.CURSED_AMULET, Items.HI_POTION]
+
 
 class Zombie:
     def __init__(self, name: str = "Zombie", level: int = 1, scores: dict = None):
@@ -431,11 +388,7 @@ class Zombie:
             scores = {"STR": 13, "DEX": 6, "CON": 16, "INT": 3, "WIS": 6, "CHA": 5}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -449,6 +402,7 @@ class Zombie:
         self.turn = True
         self.defend = False
         self.char = 'Z'
+        self.item_drops = [Items.BANDAGE, Items.ANTIDOTE]
 
 
 class Ogre_Zombie:
@@ -457,11 +411,7 @@ class Ogre_Zombie:
             scores = {"STR": 19, "DEX": 6, "CON": 18, "INT": 3, "WIS": 6, "CHA": 5}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -474,8 +424,8 @@ class Ogre_Zombie:
         self.alive = True
         self.turn = True
         self.defend = False
-
         self.char = 'O'
+        self.item_drops = [Items.POTION, Items.HI_POTION]
 
 
 class Beholder_Zombie:
@@ -484,11 +434,7 @@ class Beholder_Zombie:
             scores = {"STR": 14, "DEX": 8, "CON": 16, "INT": 3, "WIS": 8, "CHA": 5}
 
         str_mod = calc_mod(scores["STR"])
-        dex_mod = calc_mod(scores["DEX"])
         con_mod = calc_mod(scores["CON"])
-        int_mod = calc_mod(scores["INT"])
-        wis_mod = calc_mod(scores["WIS"])
-        cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
         self.name = name
@@ -502,6 +448,7 @@ class Beholder_Zombie:
         self.turn = True
         self.defend = False
         self.char = 'B'
+        self.item_drops = [Items.ELIXIR, Items.CURSED_AMULET, Items.DRAGON_SCALE]
 
 #enemy_types [1] = Plains Biome
 #enemy_types [2] = Forest Biome

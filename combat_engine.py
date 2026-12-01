@@ -276,6 +276,7 @@ def action_select(selected_char, encounter):
             move(selected_char, encounter)
             break
 
+
         else:
             print("Selection not recognized")
             continue
@@ -534,7 +535,7 @@ def combat(encounter):
         if all(enemies.alive == False for enemies in encounter.enemies):
             encounter.win = True
             encounter.complete = True
-            break
+            return True
         # enemy round
         enemy_round(encounter)
 
@@ -595,8 +596,10 @@ def main():
 
     if encounter.win == True:
         print("You win!")
+        return True
     else:
         print("You Lose.")
+        return False
 
 if __name__ == "__main__":
     main()
