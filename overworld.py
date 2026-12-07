@@ -385,6 +385,9 @@ def demon_interaction():
         victory = initiate_combat(0,0,enemies)
         if victory == True:
             quest_flags.defeated_demon = True
+            for location in overworldMap:
+                if location.identifier = "demon":
+                    location = locations[2]
         
 def king_interaction():
     if quest_flags.talked_to_king == True and quest_flags.defeated_demon == False:
