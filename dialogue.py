@@ -38,9 +38,9 @@ ALREADY_TALKED_TO_KING_DIALOGUE = (
 CELEBRATION_DIALOGUE = (
     "King:",
 
-    "Oh my dear adventurers, Thank you so much for defeating the evil Demon!\n",
-    "The kingdom is prospering once more! Please, take this gold as a reward.\n",
-    "You will go down in history as the great heroes of these lands!!\n"
+    "Oh my dear adventurers, Thank you so much for defeating the evil Demon!\n" +
+    "The kingdom is prospering once more! Please, take this gold as a reward.\n" +
+    "You will go down in history as the great heroes of these lands!!\n" +
     "END OF GAME"
 )
 

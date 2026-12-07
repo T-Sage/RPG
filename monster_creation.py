@@ -118,7 +118,7 @@ class Demon:
         self.ac = 15
         self.max_hp = 30
         self.hp = self.max_hp
-        self.attack_bonus = pb + strength_mod
+        self.atk_bonus = pb + strength_mod
         self.damage_die = 8
         self.damage_bonus = strength_mod
         self.alive = True
