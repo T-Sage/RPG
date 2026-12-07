@@ -1,6 +1,8 @@
 import random
 from collections import Counter
 import time
+from character_creation import *
+from monster_creation import *
 
 horiz_char = "="
 vert_char = "|"
