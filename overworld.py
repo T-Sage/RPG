@@ -215,13 +215,7 @@ def entered_town(town):
             sell()
             continue
         elif selection == "talk":
-            if quest_flags.talked_to_king == True and quest_flags.defeated_demon == False:
-                dialogue.dialogue(dialogue.ALREADY_TALKED_TO_KING_DIALOGUE)
-            elif quest_flags.talked_to_king == True and quest_flags.defeated_demon == True:
-                dialogue.dialogue(dialogue.CELEBRATION_DIALOGUE)
-            else:
-                dialogue.dialogue(dialogue.KING_DIALOGUE)
-                quest_flags.talked_to_king = True
+            king_interaction()
         elif selection == "rest":
             for character in party:
                 character.hp = character.max_hp
@@ -392,7 +386,15 @@ def demon_interaction():
         if victory == True:
             quest_flags.defeated_demon = True
         
-
+def king_interaction():
+    if quest_flags.talked_to_king == True and quest_flags.defeated_demon == False:
+            dialogue.dialogue(dialogue.ALREADY_TALKED_TO_KING_DIALOGUE)
+        elif quest_flags.talked_to_king == True and quest_flags.defeated_demon == True:
+            dialogue.dialogue(dialogue.CELEBRATION_DIALOGUE)
+            user_inventory.gold = user_inventory.gold + 1000
+        else:
+            dialogue.dialogue(dialogue.KING_DIALOGUE)
+            quest_flags.talked_to_king = True
 def main():
     setupMap()
     player_view()
