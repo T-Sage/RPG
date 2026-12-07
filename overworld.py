@@ -7,7 +7,7 @@ from overworldTemplate import overworldTemplate
 from items import Item, Items, use_item
 from locations import locations
 from character_creation import *
-from combat_engine import Encounter, Bandit, combat
+from combat_engine import Encounter, combat
 OVERWORLD_HEIGHT = 50
 OVERWORLD_WIDTH = 50
 PARTY_VISION_RANGE = 3
@@ -317,32 +317,47 @@ def initiate_combat(x, y):
 
     victory = combat(Encounter(party, enemies, positions={}))
 
-    if possible_drops and victory:  # Check if there are any possible drops and the player won
-        rewards = []
-        num_rewards = random.randint(0,2)
-        #print(f"num_rewards = {num_rewards}") #debug print statement.
-        for i in range(num_rewards):
+    if victory:
+        total_xp = sum(enemy.experience for enemy in enemies)
+        xp_per_member = total_xp // len(party) 
 
-            reward_item = random.choice(possible_drops)
-            rewards.append(reward_item) #track that the item was awarded in a list
-            added = False
-            for inv_entry in user_inventory.items:
-                if inv_entry[1] == reward_item:
-                    inv_entry[0] += 1
-                    added = True
-                    break
+        print(f"\nVictory! Total XP earned: {total_xp} ({xp_per_member} XP per party member)")
+        for character in party:
+            character.xp += xp_per_member
+            level_up_check(character)
 
-            if not added:
-                user_inventory.items.append([1, reward_item])
-            
+        # 2. Existing item drop logic
+        if possible_drops:
+            rewards = []
+            num_rewards = random.randint(0, 2)
+            for i in range(num_rewards):
+                reward_item = random.choice(possible_drops)
+                rewards.append(reward_item)
+                added = False
+                for inv_entry in user_inventory.items:
+                    if inv_entry[1] == reward_item:
+                        inv_entry[0] += 1
+                        added = True
+                        break
 
-        print(f"Victory! ", end = "")
-        if rewards: #if rewards list is not empty
-            print("Rewards: ", end="")
-            for item in rewards:
-                print(f"1 {item.value.name}, ", end="")
-        print() #add newline
+                if not added:
+                    user_inventory.items.append([1, reward_item])
+
+            if rewards:
+                print("Rewards: ", end="")
+                for item in rewards:
+                    print(f"1 {item.value.name}, ", end="")
+                print()
+
         player_view()
+
+def level_up_check(character):
+        if character.xp >= character.level * 100:
+            character.level += 1
+            character.xp -= character.level * 100
+            character.max_hp += 10
+            character.hp = character.max_hp
+            print(f"{character.name} has leveled up to level {character.level}! HP increased to {character.max_hp}.")
 
 def handle_item_use():
     printInventory()

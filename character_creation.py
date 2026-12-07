@@ -33,7 +33,10 @@ class Barbarian:
         self.damage_bonus = str_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'B'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 
 class Bard:
@@ -58,7 +61,11 @@ class Bard:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'D'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
+
 
 
 class Cleric:
@@ -83,8 +90,10 @@ class Cleric:
         self.damage_bonus = wis_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'C'
-
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 class Druid:
     def __init__(self, name: str = "Druid", level: int = 1, scores: dict = None):
@@ -108,7 +117,10 @@ class Druid:
         self.damage_bonus = wis_mod
         self.alive = True
         self.turn = True
+        self.defend = False
+
         self.char = 'D'
+        self.level = 1
 
 
 class Fighter:
@@ -124,6 +136,7 @@ class Fighter:
         cha_mod = calc_mod(scores["CHA"])
         pb = calc_pb(level)
 
+
         self.name = name
         self.ac = 18
         self.max_hp = max(1, 10 + con_mod + ((level - 1) * (6 + con_mod)))
@@ -133,7 +146,10 @@ class Fighter:
         self.damage_bonus = str_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'F'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 class Monk:
     def __init__(self, name: str = "Monk", level: int = 1, scores: dict = None):
@@ -157,7 +173,10 @@ class Monk:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'M'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 class Paladin:
     def __init__(self, name: str = "Paladin", level: int = 1, scores: dict = None):
@@ -181,7 +200,10 @@ class Paladin:
         self.damage_bonus = str_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'P'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 
 class Ranger:
@@ -206,7 +228,10 @@ class Ranger:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'R'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 
 class Rogue:
@@ -231,7 +256,10 @@ class Rogue:
         self.damage_bonus = dex_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'E'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 
 class Sorcerer:
@@ -256,7 +284,10 @@ class Sorcerer:
         self.damage_bonus = cha_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'S'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 
 class Warlock:
@@ -281,7 +312,10 @@ class Warlock:
         self.damage_bonus = cha_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'L'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
 
 
 class Wizard:
@@ -306,4 +340,7 @@ class Wizard:
         self.damage_bonus = int_mod
         self.alive = True
         self.turn = True
+        self.defend = False
         self.char = 'W'
+        self.xp = 0  # Initialize experience points to 0
+        self.level = 1
