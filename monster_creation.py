@@ -109,6 +109,27 @@ class Bandit_Crime_Lord:
         self.item_drops = [Items.ELIXIR, Items.GOLD_POUCH, Items.HI_POTION]
         self.experience = 500
 
+class Demon:
+    def __init__(self, name: str = "Demon", level: int = 11, scores: dict = None):
+        if scores is None:
+            scores = {"STR": 20, "DEX": 12, "CON": 14, "INT": 14, "WIS": 14, "CHA": 18}
+        strength_mod = calc_mod(scores["STR"])
+        dex_mod = calc_mod(scores["DEX"])
+        con_mod = calc_mod(scores["CON"])
+        pb = calc_pb(level)
+
+        self.name = name
+        self.ac = 15
+        self.max_hp = 30
+        self.hp = self.max_hp
+        self.atk_bonus = pb + strength_mod
+        self.damage_die = 8
+        self.damage_bonus = strength_mod
+        self.alive = True
+        self.defend = False
+        self.turn = True
+        self.char = 'D'
+        self.item_drops = [Items.ELIXIR]
 
 class Ghoul:
     def __init__(self, name: str = "Ghoul", level: int = 1, scores: dict = None):

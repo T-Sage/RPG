@@ -1,8 +1,10 @@
 #The overworld's height, the overworld's width, and the number of tiles the party can see in any direction.
+import dialogue
 import sys
 import random
 import time
 import monster_creation
+import quest_flags
 from overworldTemplate import overworldTemplate
 from items import Item, Items, use_item
 from locations import locations
@@ -19,8 +21,9 @@ player_y_coordinate = 16
 #these two variables are used to handle tutorial text that only gets said one time. the same index in both represent the same tutorial.
 #i.e. tutorial_status[0] corresponds to TUTORIAL_TEXT[0]. tutorial_status = True indicates that the tutorial text needs to be printed the next time it is appropriate to do so.
 tutorial_status = [True, True]
-TUTORIAL_TEXT = ["To select what direction to move, type north, east, south, or west, or n, e, s, or w.", "At a town, you may buy, sell, rest, or exit."]
+TUTORIAL_TEXT = ["To select what direction to move, type north, east, south, or west, or n, e, s, or w.", "At a town, you may buy, sell, rest, or exit. Additionally, you may talk with the leader of the town with the talk commmand."]
 party = [Fighter(), Wizard(), Rogue(), Cleric()]
+num_steps_no_combat = 0
 
 class Inventory:
     def __init__(self):
@@ -52,6 +55,8 @@ def setupMap():
                 result = 4 #index 4 is mountain
             elif element == 'T':
                 result = 8 #index 8 is starter town
+            elif element == 'D':
+                result = 9 #index 9 is the demon
             else:
                 break
             overworldMap[indexI][indexJ] = locations[result]
@@ -125,6 +130,8 @@ def handle_input():
             player_view()
 
         #debug commands
+        elif selection == "dialogue":
+            dialogue.dialogue(dialogue.TEST_DIALOGUE)
         elif selection == "damage":
             char_selection = input("Select character to damage:\n>").strip().casefold()
             conf_char_selection = None
@@ -144,40 +151,32 @@ def handle_input():
 
         # movement options
         elif selection == "n" or selection == "north":
-            print(1)
             if player_y_coordinate <= MAP_BOUNDARY: #if player is on the topmost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
             else:
                 player_y_coordinate = player_y_coordinate - 1
-                random_combat_generation()
                 break #successful move, leave loop
         elif selection == "e" or selection == "east":
-            print(2)
             if player_x_coordinate >= OVERWORLD_WIDTH - MAP_BOUNDARY - 1: #if player is on the rightmost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
             else:
                 player_x_coordinate = player_x_coordinate + 1
-                random_combat_generation()
                 break
         elif selection == "s" or selection == "south":
-            print(3)
             if player_y_coordinate >= OVERWORLD_HEIGHT - MAP_BOUNDARY - 1: #if player is on the bottommost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
             else:
                 player_y_coordinate = player_y_coordinate + 1
-                random_combat_generation()
                 break
         elif selection == "w" or selection == "west":
-            print(4)
             if player_x_coordinate <= MAP_BOUNDARY: #if player is on the leftmmost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
             else:
                 player_x_coordinate = player_x_coordinate - 1
-                random_combat_generation()
                 break
         else:
             print("Invalid command, please try again.")
@@ -191,16 +190,18 @@ def check_new_position():
     new_position = overworldMap[player_y_coordinate][player_x_coordinate]
     #print(f"The identifier of the tile you stepped on is {new_position.identifier}.") #debug print statement
     if new_position.location_type == "geography":
-        #if random.randint(1,5) == 5:
-            #initiate_combat()
+        random_combat_generation()
         print(f"You entered a {new_position.identifier}") #if the player has landed on a generic piece of land
     elif new_position.location_type == "town": #if the player lands on a town
         entered_town(new_position)
+    elif new_position.location_type == "quest":
+        if new_position.identifier == "demon":
+            demon_interaction()
     
 # handles when a player enters a town
 def entered_town(town):
     global tutorial_status
-    
+
     while True:
         print(f"You are in {town.identifier}")
         if tutorial_status[1] == True:
@@ -214,6 +215,8 @@ def entered_town(town):
         elif selection == "sell":
             sell()
             continue
+        elif selection == "talk":
+            king_interaction()
         elif selection == "rest":
             for character in party:
                 character.hp = character.max_hp
@@ -297,23 +300,28 @@ def sell():
         print("Sale Complete.")
 
 def random_combat_generation():
-    if random.randint(1,15) == 5:
+    global num_steps_no_combat
+    if random.randint(1,10) == 10 or num_steps_no_combat >= 9: #10% chance for encounter, or guaranteed on the 10th step without fighting
+        num_steps_no_combat = 0
         initiate_combat(player_x_coordinate, player_y_coordinate)
+    else:
+        num_steps_no_combat = num_steps_no_combat + 1
 
-def initiate_combat(x, y):
-    zone_index = overworldMap[y][x].index
-    if not (1 <= zone_index <= 4):
-        print("There are no enemies to fight here.")
-        return
+                
+def initiate_combat(x, y, enemies= []):
 
-    print("You are being attacked!")
-    time.sleep(2)
-
-    enemies = monster_creation.enemy_creation(zone_index, 1, 1)
-
+    if enemies == []: #if not passed a list of enemies, aka a random encounter
+        zone_index = overworldMap[y][x].index
+        if not (1 <= zone_index <= 4):
+            print("There are no enemies to fight here.")
+            return
+        enemies = monster_creation.enemy_creation(zone_index, 1, 1)
     possible_drops = []
     for enemy in enemies:
         possible_drops.extend(enemy.item_drops)
+
+    print("You are being attacked!")
+    time.sleep(2)
 
     victory = combat(Encounter(party, enemies, positions={}))
 
@@ -350,6 +358,7 @@ def initiate_combat(x, y):
                 print()
 
         player_view()
+        return(victory)
 
 def level_up_check(character):
         if character.xp >= character.level * 100:
@@ -392,6 +401,29 @@ def handle_item_use():
             else:
                 print("item use error")
 
+def demon_interaction():
+    if quest_flags.talked_to_king == False:
+        dialogue.dialogue(dialogue.DEMON_LEAVE_DIALOGUE)
+    else:
+        dialogue.dialogue(dialogue.DEMON_FIGHT_DIALOGUE)
+        num_steps_no_combat = 0
+        enemies = [monster_creation.Demon(), monster_creation.Goblin_Minion(),monster_creation.Goblin_Minion(),monster_creation.Goblin_Minion()]
+        victory = initiate_combat(0,0,enemies)
+        if victory == True:
+            quest_flags.defeated_demon = True
+            for location in overworldMap:
+                if location.identifier == "demon":
+                    location = locations[2]
+        
+def king_interaction():
+    if quest_flags.talked_to_king == True and quest_flags.defeated_demon == False:
+            dialogue.dialogue(dialogue.ALREADY_TALKED_TO_KING_DIALOGUE)
+    elif quest_flags.talked_to_king == True and quest_flags.defeated_demon == True:
+        dialogue.dialogue(dialogue.CELEBRATION_DIALOGUE)
+        user_inventory.gold = user_inventory.gold + 1000
+    else:
+        dialogue.dialogue(dialogue.KING_DIALOGUE)
+        quest_flags.talked_to_king = True
 def main():
     setupMap()
     player_view()

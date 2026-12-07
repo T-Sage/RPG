@@ -1,7 +1,7 @@
 from items import Items
 
 class location:
-    def __init__(self, location_type, identifier, displayChar, index, items_for_sale=[], ):
+    def __init__(self, location_type, identifier, displayChar, index, items_for_sale=None, ):
         self.location_type = location_type
         self.identifier = identifier
         self.displayChar = displayChar
@@ -18,7 +18,7 @@ locations = [
     None, #reserving space for new geography types if we can think of any.
     None,
     location(location_type = "town", identifier = "starter town", displayChar = 'T', items_for_sale = [Items.POTION, Items.ANTIDOTE], index = 8), #index 8
-    None,
+    location(location_type = "quest", identifier = "demon", displayChar = 'D', index = 9),
     None,
     None,
     ]
