@@ -18,15 +18,21 @@ TEST_DIALOGUE = (
 "Feel free to rest at the inn for free whenever you like as compensation."
 )
 
-STARTER_TOWN_DIALOGUE = (
+KING_DIALOGUE = (
     "King:",
 
-    "Welcome to our town, Adventurer!\n" +
-    "Thank you for coming to help us!\n" +
-    "Our lands have been plagued with monsters!\n" +
+    "Welcome to our town, Adventurers!\n" +
+    "Thank you for coming to help us.\n" +
+    "Our lands have been plagued with monsters.\n" +
     "Our soldiers spotted a demon in the forest to the south, he must be to blame!\n" +
     "Please, find him and kill him!\n" +
     "Please! Save our land!" 
+)
+
+ALREADY_TALKED_TO_KING_DIALOGUE = (
+    "King:",
+
+    "That conniving demon in the south, he's ruining our land!\n"
 )
 
 DEMON_LEAVE_DIALOGUE = (

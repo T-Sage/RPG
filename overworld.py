@@ -21,7 +21,7 @@ player_y_coordinate = 16
 #these two variables are used to handle tutorial text that only gets said one time. the same index in both represent the same tutorial.
 #i.e. tutorial_status[0] corresponds to TUTORIAL_TEXT[0]. tutorial_status = True indicates that the tutorial text needs to be printed the next time it is appropriate to do so.
 tutorial_status = [True, True]
-TUTORIAL_TEXT = ["To select what direction to move, type north, east, south, or west, or n, e, s, or w.", "At a town, you may buy, sell, rest, or exit."]
+TUTORIAL_TEXT = ["To select what direction to move, type north, east, south, or west, or n, e, s, or w.", "At a town, you may buy, sell, rest, or exit. Additionally, you may talk with the leader of the town with the talk commmand."]
 party = [Fighter(), Wizard(), Rogue(), Cleric()]
 
 class Inventory:
@@ -214,6 +214,12 @@ def entered_town(town):
         elif selection == "sell":
             sell()
             continue
+        elif selection == "talk":
+            if quest_flags.talked_to_king == True:
+                dialogue.dialogue(dialogue.ALREADY_TALKED_TO_KING_DIALOGUE)
+            else:
+                dialogue.dialogue(dialogue.KING_DIALOGUE)
+                quest_flags.talked_to_king = True
         elif selection == "rest":
             for character in party:
                 character.hp = character.max_hp
