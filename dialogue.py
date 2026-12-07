@@ -1,13 +1,16 @@
 #Document for defining all dialogue in the game. Overworld.py will call the functions as necessary. 
 
-def dialogue(dialogue_string):
-    lines = dialogue_string.splitlines()
+def dialogue(dialogue_tuple):
+    lines = dialogue_tuple[1].splitlines()
+    print(dialogue_tuple[0]) #dialogue_tuple[0] is the speaking character's name
     for line in lines:
         print(line, end = "")
         input() #press enter to continue dialogue
     print("Dialogue_complete") #debug
 
 TEST_DIALOGUE = (
+"King:",
+
 "Hello Adventurer. This is a test Dialogue\n" +
 "I am glad you have come to our kingdom to help us with our problem.\n" +
 "For months, we have been attacked by bandits and beasts!! Right outside of our town's walls.\n" +
@@ -15,3 +18,20 @@ TEST_DIALOGUE = (
 "Feel free to rest at the inn for free whenever you like as compensation."
 )
 
+STARTER_TOWN_DIALOGUE = (
+    "King:",
+
+    "Welcome to our town, Adventurer!\n" +
+    "Thank you for coming to help us!\n" +
+    "Our lands have been plagued with monsters!\n" +
+    "Our soldiers spotted a demon in the forest to the south, he must be to blame!\n" +
+    "Please, find him and kill him!\n" +
+    "Please! Save our land!" 
+)
+
+DEMON_FIGHT_DIALOGUE = (
+    "Demon:",
+
+    "Oh, you think you can kill me?\n" +
+    "Oh please. If you want to throw your life away, be my guest.\n"
+)

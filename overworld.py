@@ -4,6 +4,7 @@ import sys
 import random
 import time
 import monster_creation
+import quest_flags
 from overworldTemplate import overworldTemplate
 from items import Item, Items, use_item
 from locations import locations
@@ -53,6 +54,8 @@ def setupMap():
                 result = 4 #index 4 is mountain
             elif element == 'T':
                 result = 8 #index 8 is starter town
+            elif element == 'D':
+                result = 9 #index 9 is the demon
             else:
                 break
             overworldMap[indexI][indexJ] = locations[result]
@@ -146,7 +149,6 @@ def handle_input():
 
         # movement options
         elif selection == "n" or selection == "north":
-            print(1)
             if player_y_coordinate <= MAP_BOUNDARY: #if player is on the topmost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
@@ -154,7 +156,6 @@ def handle_input():
                 player_y_coordinate = player_y_coordinate - 1
                 break #successful move, leave loop
         elif selection == "e" or selection == "east":
-            print(2)
             if player_x_coordinate >= OVERWORLD_WIDTH - MAP_BOUNDARY - 1: #if player is on the rightmost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
@@ -162,7 +163,6 @@ def handle_input():
                 player_x_coordinate = player_x_coordinate + 1
                 break
         elif selection == "s" or selection == "south":
-            print(3)
             if player_y_coordinate >= OVERWORLD_HEIGHT - MAP_BOUNDARY - 1: #if player is on the bottommost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
@@ -170,7 +170,6 @@ def handle_input():
                 player_y_coordinate = player_y_coordinate + 1
                 break
         elif selection == "w" or selection == "west":
-            print(4)
             if player_x_coordinate <= MAP_BOUNDARY: #if player is on the leftmmost boundary of the world
                 print("Cannot enter the ocean.")
                 continue #nonsuccessful move, so loop again
@@ -194,6 +193,9 @@ def check_new_position():
         print(f"You entered a {new_position.identifier}") #if the player has landed on a generic piece of land
     elif new_position.location_type == "town": #if the player lands on a town
         entered_town(new_position)
+    elif new_position.location_type == "quest":
+        if new_position.identifier == "demon":
+            demon_interaction()
     
 # handles when a player enters a town
 def entered_town(town):
@@ -370,6 +372,14 @@ def handle_item_use():
                     del user_inventory.items[conf_item_index]
             else:
                 print("item use error")
+
+def demon_interaction():
+    if quest_flags.talked_to_king == False:
+        print("Leave Mortal, you are beneath me.")
+    else:
+        dialogue.dialogue(dialog.DEMON_FIGHT_DIALOGUE)
+        #demon fight
+        
 
 def main():
     setupMap()
