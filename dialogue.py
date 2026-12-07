@@ -29,6 +29,12 @@ STARTER_TOWN_DIALOGUE = (
     "Please! Save our land!" 
 )
 
+DEMON_LEAVE_DIALOGUE = (
+    "Demon:",
+
+    "Leave mortal, you are beneath me."
+)
+
 DEMON_FIGHT_DIALOGUE = (
     "Demon:",
 

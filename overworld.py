@@ -375,9 +375,9 @@ def handle_item_use():
 
 def demon_interaction():
     if quest_flags.talked_to_king == False:
-        print("Leave Mortal, you are beneath me.")
+        dialogue.dialogue(dialogue.DEMON_LEAVE_DIALOGUE)
     else:
-        dialogue.dialogue(dialog.DEMON_FIGHT_DIALOGUE)
+        dialogue.dialogue(dialogue.DEMON_FIGHT_DIALOGUE)
         #demon fight
         
 
