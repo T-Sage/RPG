@@ -1,4 +1,5 @@
 import math
+from weapons import Weapons
 
 # --- HELPER DERIVATION FUNCTIONS ---
 
@@ -28,15 +29,22 @@ class Barbarian:
         self.ac = 10 + dex_mod + con_mod
         self.max_hp = max(1, 12 + con_mod + ((level - 1) * (7 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + str_mod
+        self.character_attack_bonus = pb + str_mod
         self.damage_die = 12
         self.damage_bonus = str_mod
+        self.weapon = Weapons.GREATAXE.value
         self.alive = True
         self.turn = True
         self.defend = False
         self.char = 'B'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+    
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 
 class Bard:
@@ -56,9 +64,10 @@ class Bard:
         self.ac = 11 + dex_mod
         self.max_hp = max(1, 8 + con_mod + ((level - 1) * (5 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + cha_mod
+        self.character_attack_bonus = pb + cha_mod
         self.damage_die = 6
         self.damage_bonus = dex_mod
+        self.weapon = Weapons.RAPIER.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -66,7 +75,11 @@ class Bard:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Cleric:
     def __init__(self, name: str = "Cleric", level: int = 1, scores: dict = None):
@@ -85,15 +98,22 @@ class Cleric:
         self.ac = 16 + min(2, dex_mod)
         self.max_hp = max(1, 8 + con_mod + ((level - 1) * (5 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + wis_mod
+        self.character_attack_bonus = pb + wis_mod
         self.damage_die = 8
         self.damage_bonus = wis_mod
+        self.weapon = Weapons.IRON_MACE.value
         self.alive = True
         self.turn = True
         self.defend = False
         self.char = 'C'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Druid:
     def __init__(self, name: str = "Druid", level: int = 1, scores: dict = None):
@@ -112,9 +132,10 @@ class Druid:
         self.ac = 13 + dex_mod
         self.max_hp = max(1, 8 + con_mod + ((level - 1) * (5 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + wis_mod
+        self.character_attack_bonus = pb + wis_mod
         self.damage_die = 6
         self.damage_bonus = wis_mod
+        self.weapon = Weapons.STAFF.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -122,6 +143,11 @@ class Druid:
         self.char = 'D'
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Fighter:
     def __init__(self, name: str = "Fighter", level: int = 1, scores: dict = None):
@@ -141,15 +167,22 @@ class Fighter:
         self.ac = 18
         self.max_hp = max(1, 10 + con_mod + ((level - 1) * (6 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + str_mod
+        self.character_attack_bonus = pb + str_mod
         self.damage_die = 10
         self.damage_bonus = str_mod
+        self.weapon = Weapons.IRON_SWORD.value
         self.alive = True
         self.turn = True
         self.defend = False
         self.char = 'F'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+    
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Monk:
     def __init__(self, name: str = "Monk", level: int = 1, scores: dict = None):
@@ -168,15 +201,22 @@ class Monk:
         self.ac = 10 + dex_mod + wis_mod
         self.max_hp = max(1, 8 + con_mod + ((level - 1) * (5 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + dex_mod
+        self.character_attack_bonus = pb + dex_mod
         self.damage_die = 8
         self.damage_bonus = dex_mod
+        self.weapon = Weapons.STAFF.value
         self.alive = True
         self.turn = True
         self.defend = False
         self.char = 'M'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Paladin:
     def __init__(self, name: str = "Paladin", level: int = 1, scores: dict = None):
@@ -195,9 +235,10 @@ class Paladin:
         self.ac = 18
         self.max_hp = max(1, 10 + con_mod + ((level - 1) * (6 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + str_mod
+        self.character_attack_bonus = pb + str_mod
         self.damage_die = 10
         self.damage_bonus = str_mod
+        self.weapon = Weapons.IRON_SWORD.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -205,6 +246,11 @@ class Paladin:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Ranger:
     def __init__(self, name: str = "Ranger", level: int = 1, scores: dict = None):
@@ -223,9 +269,10 @@ class Ranger:
         self.ac = 14 + min(2, dex_mod)
         self.max_hp = max(1, 10 + con_mod + ((level - 1) * (6 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + dex_mod
+        self.character_attack_bonus = pb + dex_mod
         self.damage_die = 8
         self.damage_bonus = dex_mod
+        self.weapon = Weapons.SHORTBOW.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -233,6 +280,11 @@ class Ranger:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Rogue:
     def __init__(self, name: str = "Rogue", level: int = 1, scores: dict = None):
@@ -251,9 +303,10 @@ class Rogue:
         self.ac = 11 + dex_mod
         self.max_hp = max(1, 8 + con_mod + ((level - 1) * (5 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + dex_mod
+        self.character_attack_bonus = pb + dex_mod
         self.damage_die = 8
         self.damage_bonus = dex_mod
+        self.weapon = Weapons.RAPIER.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -261,6 +314,11 @@ class Rogue:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Sorcerer:
     def __init__(self, name: str = "Sorcerer", level: int = 1, scores: dict = None):
@@ -279,9 +337,10 @@ class Sorcerer:
         self.ac = 10 + dex_mod
         self.max_hp = max(1, 6 + con_mod + ((level - 1) * (4 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + cha_mod
+        self.character_attack_bonus = pb + cha_mod
         self.damage_die = 6
         self.damage_bonus = cha_mod
+        self.weapon = Weapons.STAFF.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -289,6 +348,11 @@ class Sorcerer:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Warlock:
     def __init__(self, name: str = "Warlock", level: int = 1, scores: dict = None):
@@ -307,9 +371,10 @@ class Warlock:
         self.ac = 11 + dex_mod
         self.max_hp = max(1, 8 + con_mod + ((level - 1) * (5 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + cha_mod
+        self.character_attack_bonus = pb + cha_mod
         self.damage_die = 6
         self.damage_bonus = cha_mod
+        self.weapon = Weapons.STAFF.value
         self.alive = True
         self.turn = True
         self.defend = False
@@ -317,6 +382,11 @@ class Warlock:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
 
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
 
 class Wizard:
     def __init__(self, name: str = "Wizard", level: int = 1, scores: dict = None):
@@ -335,12 +405,19 @@ class Wizard:
         self.ac = 10 + dex_mod
         self.max_hp = max(1, 6 + con_mod + ((level - 1) * (4 + con_mod)))
         self.hp = self.max_hp
-        self.atk_bonus = pb + int_mod
+        self.character_attack_bonus = pb + int_mod
         self.damage_die = 6
         self.damage_bonus = int_mod
+        self.weapon = Weapons.STAFF.value
         self.alive = True
         self.turn = True
         self.defend = False
         self.char = 'W'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+    
+    def get_total_attack_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
+
+    def get_total_damage_bonus(self) -> int:
+        return self.character_attack_bonus + self.weapon.attack_bonus
