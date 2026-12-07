@@ -200,7 +200,7 @@ def check_new_position():
 # handles when a player enters a town
 def entered_town(town):
     global tutorial_status
-    
+
     while True:
         print(f"You are in {town.identifier}")
         if tutorial_status[1] == True:
@@ -215,8 +215,10 @@ def entered_town(town):
             sell()
             continue
         elif selection == "talk":
-            if quest_flags.talked_to_king == True:
+            if quest_flags.talked_to_king == True and quest_flags.defeated_demon == False:
                 dialogue.dialogue(dialogue.ALREADY_TALKED_TO_KING_DIALOGUE)
+            elif quest_flags.talked_to_king == True and quest_flags.defeated_demon == True:
+                dialogue.dialogue(dialogue.CELEBRATION_DIALOGUE)
             else:
                 dialogue.dialogue(dialogue.KING_DIALOGUE)
                 quest_flags.talked_to_king = True
@@ -302,20 +304,20 @@ def sell():
             del user_inventory.items[conf_item_index]
         print("Sale Complete.")
                 
-def initiate_combat(x, y):
-    zone_index = overworldMap[y][x].index
-    if not (1 <= zone_index <= 4):
-        print("There are no enemies to fight here.")
-        return
+def initiate_combat(x, y, enemies= []):
 
-    print("You are being attacked!")
-    time.sleep(2)
-
-    enemies = monster_creation.enemy_creation(zone_index, 1, 1)
-
+    if enemies == []: #if not passed a list of enemies, aka a random encounter
+        zone_index = overworldMap[y][x].index
+        if not (1 <= zone_index <= 4):
+            print("There are no enemies to fight here.")
+            return
+        enemies = monster_creation.enemy_creation(zone_index, 1, 1)
     possible_drops = []
     for enemy in enemies:
         possible_drops.extend(enemy.item_drops)
+
+    print("You are being attacked!")
+    time.sleep(2)
 
     victory = combat(Encounter(party, enemies, positions={}))
 
@@ -345,6 +347,7 @@ def initiate_combat(x, y):
                 print(f"1 {item.value.name}, ", end="")
         print() #add newline
         player_view()
+        return(victory)
 
 def handle_item_use():
     printInventory()
@@ -384,7 +387,10 @@ def demon_interaction():
         dialogue.dialogue(dialogue.DEMON_LEAVE_DIALOGUE)
     else:
         dialogue.dialogue(dialogue.DEMON_FIGHT_DIALOGUE)
-        #demon fight
+        enemies = [monster_creation.Demon(), monster_creation.Goblin_Minion(),monster_creation.Goblin_Minion(),monster_creation.Goblin_Minion()]
+        victory = initiate_combat(0,0,enemies)
+        if victory == True:
+            quest_flags.defeated_demon = True
         
 
 def main():

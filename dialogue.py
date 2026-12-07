@@ -32,7 +32,16 @@ KING_DIALOGUE = (
 ALREADY_TALKED_TO_KING_DIALOGUE = (
     "King:",
 
-    "That conniving demon in the south, he's ruining our land!\n"
+    "That conniving demon in the south, he's ruining our land!"
+)
+
+CELEBRATION_DIALOGUE = (
+    "King:",
+
+    "Oh my dear adventurers, Thank you so much for defeating the evil Demon!\n",
+    "The kingdom is prospering once more! Please, take this gold as a reward.\n",
+    "You will go down in history as the great heroes of these lands!!\n"
+    "END OF GAME"
 )
 
 DEMON_LEAVE_DIALOGUE = (
@@ -45,5 +54,5 @@ DEMON_FIGHT_DIALOGUE = (
     "Demon:",
 
     "Oh, you think you can kill me?\n" +
-    "Oh please. If you want to throw your life away, be my guest.\n"
+    "Oh please. If you want to throw your life away, be my guest."
 )
