@@ -37,17 +37,13 @@ class Tile:
         self.nostep = nostep
         self.occupant = None
 
-
-
 class Ground(Tile):
     def __init__(self):
-        self.char = "."
-        self.nostep = False
+        super().__init__(".", False)
 
 class Barrier(Tile):
     def __init__(self):
-        self.char = "#"
-        self.nostep = True
+        super().__init__("#", True)
 
 
 # takes party and enemies as arguments, and returns their position on a 24x11 battle grid
@@ -430,18 +426,10 @@ class Encounter:
         self.battle_grid = battle_grid
         self.win = False
         self.complete = False
-#TODO REMOVE FUNCTION
-def test_encounter():
-    party = [Fighter(), Wizard(), Rogue(), Cleric()]
-    enemies = [Bandit(), Bandit(), Bandit(), Bandit(),
-               Bandit(), Bandit(), Bandit(), Bandit()]
-    positions = generate_starting_positions(party, enemies)
-
-    return Encounter(party, enemies, positions)
 
 #takes in an encounter object
 def combat(encounter):
-        # load encounter and enumerate duplicate enemies
+    # load encounter and enumerate duplicate enemies
     enumerate_enemies(encounter.enemies)
     encounter.positions = generate_starting_positions(encounter.party, encounter.enemies)
     encounter.battle_grid = generate_battle_grid(encounter)
@@ -492,60 +480,3 @@ def combat(encounter):
         print("You win!")
     else:
         print("You Lose.")
-
-def main():
-    # load encounter and enumerate duplicate enemies
-    encounter = test_encounter()
-    enumerate_enemies(encounter.enemies)
-    
-    # core game loop
-    while True:
-
-        # check if the encounter is complete. If it is, break
-        if encounter.complete == True:
-            break
-
-        # print the screens
-        print(encounter.battle_grid[0][0].nostep)
-        print_battle_grid(encounter)
-        print_selection_screen(encounter)
-
-        # attack and defend loop. at any point in the loop if all enemies are dead,
-        # set encounter to complete and break
-        while True:
-            if all(enemies.alive == False for enemies in encounter.enemies):
-                encounter.win = True
-                encounter.complete = True
-                break
-
-            # select a character, and then an action for the selected character
-            selected_char = char_select(encounter)
-            action_select(selected_char, encounter)
-
-            # if all party members have taken their turn, proceed to enemy round
-            if all(characters.turn == False or characters.alive == False for characters in encounter.party):
-                break
-
-        # win condition check
-        if all(enemies.alive == False for enemies in encounter.enemies):
-            encounter.win = True
-            encounter.complete = True
-            break
-
-        # enemy round
-        enemy_round(encounter)
-
-        # reset party member turns for next player round and defend flag
-        for character in encounter.party:
-            character.turn = True
-            character.defend = False
-
-    if encounter.win == True:
-        print("You win!")
-        return True
-    else:
-        print("You Lose.")
-        return False
-
-if __name__ == "__main__":
-    main()

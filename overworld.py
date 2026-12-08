@@ -183,8 +183,43 @@ def handle_input():
             continue #unsuccessful command, so loop again.
     player_view()
     check_new_position()
+def move(selection):
+    global player_x_coordinate
+    global player_y_coordinate
 
-    
+    if selection == "n":
+        if player_y_coordinate <= MAP_BOUNDARY:  # if player is on the topmost boundary of the world
+            return "Cannot enter the ocean." # unsuccessful move, inform player and leave function call
+        else:
+            player_y_coordinate = player_y_coordinate - 1
+            return ""  # successful move, update player and leave function call
+
+    elif selection == "e":
+        if player_x_coordinate >= OVERWORLD_WIDTH - MAP_BOUNDARY - 1:  # if player is on the rightmost boundary of the world
+            return "Cannot enter the ocean."
+        else:
+            player_x_coordinate = player_x_coordinate + 1
+            return ""
+
+    elif selection == "s":
+        if player_y_coordinate >= OVERWORLD_HEIGHT - MAP_BOUNDARY - 1:  # if player is on the bottommost boundary of the world
+            return "Cannot enter the ocean."
+
+        else:
+            player_y_coordinate = player_y_coordinate + 1
+            return ""
+    elif selection == "w":
+        if player_x_coordinate <= MAP_BOUNDARY:  # if player is on the leftmost boundary of the world
+            return "Cannot enter the ocean."
+
+        else:
+            player_x_coordinate = player_x_coordinate - 1
+            return ""
+
+    return ""
+
+
+
 #The function that handles what is supposed to happen when the player moves onto a new space. 
 def check_new_position():
     new_position = overworldMap[player_y_coordinate][player_x_coordinate]
