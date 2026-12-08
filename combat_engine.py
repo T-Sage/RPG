@@ -22,9 +22,9 @@ GRID_HEIGHT = 16
 MIDPOINT = GRID_WIDTH // 2
 
 # information used by generate_starting_positions
-ENEMY_COL = (MIDPOINT- 4) - 1 
+ENEMY_COL = (MIDPOINT - 4) - 1
 PLAYER_COL = (MIDPOINT + 5) - 1
-STARTFROM_ROW = 2
+STARTFROM_ROW = 4
 CHAR_SPACING = 2
 
 
@@ -33,6 +33,8 @@ class Tile:
     def __init__(self, char, nostep):
         self.char = char
         self.nostep = nostep
+        self.occupant = None
+
 
 
 class Ground(Tile):
@@ -55,8 +57,9 @@ def generate_starting_positions(party, enemies):
         positions[character] = (row, PLAYER_COL)
 
     for i, enemy in enumerate(enemies):
-        row = STARTFROM_ROW + i * CHAR_SPACING
-        positions[enemy] = (row, ENEMY_COL)
+        row = STARTFROM_ROW + (i % 4) * CHAR_SPACING
+        col = ENEMY_COL if i < 4 else ENEMY_COL - 2
+        positions[enemy] = (row, col)
 
     return positions
 
@@ -72,75 +75,55 @@ def generate_battle_grid(encounter):
     return battle_grid
 
 def update_combatants(encounter):
+    for row in encounter.battle_grid:
+        for tile in row:
+            tile.occupant = None
+
     for character in encounter.party + encounter.enemies:
         if character.alive == True:
             row, col = encounter.positions[character]
-            encounter.battle_grid[row][col] = character
+            tile = encounter.battle_grid[row][col]
+            tile.occupant = character
 
 def print_battle_grid(encounter):
     for row in encounter.battle_grid:
-        print(" "  + " ".join(tile.char for tile in row))
+        print(" " + " ".join(
+            tile.occupant.char if tile.occupant is not None else tile.char
+            for tile in row
+        ))
 
 def print_selection_screen(encounter):
-    select_grid = [[" " for i in range(SELECT_SCREEN_WIDTH)] for i in range(SELECT_SCREEN_HEIGHT)]
-    
-    # enemy information
-    enemy_name1 = encounter.enemies[0].name
-    enemy_name2 = encounter.enemies[1].name
-    enemy_name3 = encounter.enemies[2].name
-    enemy_name4 = encounter.enemies[3].name
+    row_count = max(len(encounter.enemies), len(encounter.party))
+    select_grid = [[" " for i in range(SELECT_SCREEN_WIDTH)] for i in range(row_count)]
+    border = " " + horiz_char * SELECT_SCREEN_WIDTH
 
-    select_grid[0][1:1 + len(enemy_name1)] = list(enemy_name1)
-    select_grid[1][1:1 + len(enemy_name2)] = list(enemy_name2)
-    select_grid[2][1:1 + len(enemy_name3)] = list(enemy_name3)
-    select_grid[3][1:1 + len(enemy_name4)] = list(enemy_name4)
-
-    e1_hp_str = "hp: " + str(encounter.enemies[0].hp)
-    e2_hp_str = "hp: " + str(encounter.enemies[1].hp)
-    e3_hp_str = "hp: " + str(encounter.enemies[2].hp)
-    e4_hp_str = "hp: " + str(encounter.enemies[3].hp)
 
     enemy_hp_offset = SLCT_MIDPOINT - 9
-    select_grid[0][enemy_hp_offset:enemy_hp_offset + len(e1_hp_str)] = list(e1_hp_str)
-    select_grid[1][enemy_hp_offset:enemy_hp_offset + len(e2_hp_str)] = list(e2_hp_str)
-    select_grid[2][enemy_hp_offset:enemy_hp_offset + len(e3_hp_str)] = list(e3_hp_str)
-    select_grid[3][enemy_hp_offset:enemy_hp_offset + len(e4_hp_str)] = list(e4_hp_str)
-
-    # ally information
-    ally_name1 = encounter.party[0].name
-    ally_name2 = encounter.party[1].name
-    ally_name3 = encounter.party[2].name
-    ally_name4 = encounter.party[3].name
-
     rightside_offset = SLCT_MIDPOINT + 2
-    select_grid[0][rightside_offset:rightside_offset + len(ally_name1)] = list(ally_name1)
-    select_grid[1][rightside_offset:rightside_offset + len(ally_name2)] = list(ally_name2)
-    select_grid[2][rightside_offset:rightside_offset + len(ally_name3)] = list(ally_name3)
-    select_grid[3][rightside_offset:rightside_offset + len(ally_name4)] = list(ally_name4)
-
-    p1_hp_str = "hp: " + str(encounter.party[0].hp)
-    p2_hp_str = "hp: " + str(encounter.party[1].hp)
-    p3_hp_str = "hp: " + str(encounter.party[2].hp)
-    p4_hp_str = "hp: " + str(encounter.party[3].hp)
-
     party_hp_offset = SLCT_MIDPOINT + 15
-    select_grid[0][party_hp_offset:party_hp_offset + len(p1_hp_str)] = list(p1_hp_str)
-    select_grid[1][party_hp_offset:party_hp_offset + len(p2_hp_str)] = list(p2_hp_str)
-    select_grid[2][party_hp_offset:party_hp_offset + len(p3_hp_str)] = list(p3_hp_str)
-    select_grid[3][party_hp_offset:party_hp_offset + len(p4_hp_str)] = list(p4_hp_str)
 
-    # separator line
-    select_grid[0][SLCT_MIDPOINT] = "|"
-    select_grid[1][SLCT_MIDPOINT] = "|"
-    select_grid[2][SLCT_MIDPOINT] = "|"
-    select_grid[3][SLCT_MIDPOINT] = "|"
-    select_grid[4][SLCT_MIDPOINT] = "|"
-    select_grid[5][SLCT_MIDPOINT] = "|"
+    for i, enemy in enumerate(encounter.enemies):
+        name = enemy.name
+        hp = f"hp: {enemy.hp}"
 
-    border = " " + horiz_char * SELECT_SCREEN_WIDTH
+        select_grid[i][1:1 + min(len(name), enemy_hp_offset - 1)] = list(
+            name[:enemy_hp_offset - 1]
+        )
+        select_grid[i][enemy_hp_offset:enemy_hp_offset + len(hp)] = list(hp)
+
+    for i, character in enumerate(encounter.party):
+        name = character.name
+        hp = f"hp: {character.hp}"
+
+        select_grid[i][rightside_offset:rightside_offset + min(len(name), party_hp_offset - rightside_offset)] = list(
+            name[:party_hp_offset - rightside_offset]
+        )
+        select_grid[i][party_hp_offset:party_hp_offset + len(hp)] = list(hp)
+
     print(border)
 
     for row in select_grid:
+        row[SLCT_MIDPOINT] = "|"
         print("|" + "".join(row) + "|")
 
     print(border)
@@ -225,7 +208,7 @@ def enemy_select(encounter):
 
         break
 
-    return conf_enemy_selectiona
+    return conf_enemy_selection
 
 
 # TODO: make this function decriment a the movement speed of a character by 5 for every move,
@@ -245,35 +228,37 @@ def move(selected_char, encounter):
     while True:
         mv_selection = input("Input up, down, left, right to move\n>").strip().lower()
 
-        if mv_selection == "up" or "down" or "left" or "right":
-            if mv_selection == "up":
-                if encounter.battle_grid[pos_tuple[0] - 1][pos_tuple[1]].nostep == False:
-                    pos_tuple[0] -= 1
-                    encounter.positions[selected_char] = pos_tuple
+        new_row, new_col = pos_tuple
 
-                    update_combatants(encounter)
-                else:
-                    print("no")
-                    continue
-
-                    #battle_grid
-
-            if mv_selection == "down":
-                pos_tuple[0] += 1
-                encounter.positions[selected_char] = pos_tuple
-
-            if mv_selection == "left":
-                pos_tuple[1] -= 1
-                encounter.positions[selected_char] = pos_tuple
-
-            if mv_selection == "right":
-                pos_tuple[1] += 1
-                encounter.positions[selected_char] = pos_tuple
-            break
-
+        if mv_selection == "up":
+            new_row -= 1
+        elif mv_selection == "down":
+            new_row += 1
+        elif mv_selection == "left":
+            new_col -= 1
+        elif mv_selection == "right":
+            new_col += 1
         else:
             print("Invalid input")
             continue
+
+        destination = encounter.battle_grid[new_row][new_col]
+
+        if destination.nostep == True:
+            print("Can't move there!")
+            continue
+
+        if destination.occupant is not None:
+            print(f"{destination.occupant.name} is standing there!")
+            continue
+
+        old_tile = encounter.battle_grid[pos_tuple[0]][pos_tuple[1]]
+        old_tile.occupant = None
+        destination.occupant = selected_char
+
+        pos_tuple = [new_row, new_col]
+        encounter.positions[selected_char] = tuple(pos_tuple)
+        break
 
     print_battle_grid(encounter)
     print_selection_screen(encounter)
@@ -418,7 +403,8 @@ class Encounter:
 
 def test_encounter():
     party = [Fighter(), Wizard(), Rogue(), Cleric()]
-    enemies = [Bandit(), Bandit(), Bandit(), Bandit()]
+    enemies = [Bandit(), Bandit(), Bandit(), Bandit(),
+               Bandit(), Bandit(), Bandit(), Bandit()]
     positions = generate_starting_positions(party, enemies)
 
     return Encounter(party, enemies, positions)
