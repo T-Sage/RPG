@@ -1,6 +1,8 @@
 import random
 from collections import Counter
 import time
+from character_creation import *
+from monster_creation import *
 
 horiz_char = "="
 vert_char = "|"
@@ -279,10 +281,15 @@ def action_select(selected_char, encounter):
         if selection == "attack":
             # prompt user for the target of their attack
             target = enemy_select(encounter)
-            # run attack method with user selections
-            attack(selected_char, target)
-            break
-
+            #check for adjacency
+            # if adjacent(selected_char, target, encounter):
+            if True:
+                # run attack method with user selections
+                attack(selected_char, target, True)
+                break
+            else:
+                print("Enemy Not Adjacent")
+                break
         # defend selection case
         if selection == "defend":
             defend(selected_char)
@@ -294,9 +301,22 @@ def action_select(selected_char, encounter):
             move(selected_char, encounter)
             break
 
+
         else:
             print("Selection not recognized")
             continue
+
+def adjacent(character_1, character_2, encounter):
+    return (
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1]) or  #char 2 above char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1]) or #char 2 below char 1
+        (encounter.positions[character_2][1] == encounter.positions[character_1][1] -1 and encounter.positions[character_2][0] == encounter.positions[character_1][0]) or #char 2 left of char 1
+        (encounter.positions[character_2][1] == encounter.positions[character_1][1] +1 and encounter.positions[character_2][0] == encounter.positions[character_1][0]) or #char 2 right of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 northeast of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] -1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) or #char 2 northwest of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] +1) or #char 2 southeast of char 1
+        (encounter.positions[character_2][0] == encounter.positions[character_1][0] +1 and encounter.positions[character_2][1] == encounter.positions[character_1][1] -1) #char 2 southwest of char 1
+    )
 
 def defend(character):
     character.defend = True
@@ -308,7 +328,16 @@ def defend(character):
 # if the roll is 20, the attacker critically hits. else if the roll is under 20 
 # but still exceeds defender's ac, the attack hits. else the roll is less than the defender's ac
 # and the attacker misses
-def attack(attacker, defender):
+def attack(attacker, defender, is_player_character):
+    if is_player_character: #if attacker is a player character
+        attack_bonus = attacker.get_total_attack_bonus()
+        damage_bonus = attacker.get_total_damage_bonus()
+        damage_die = attacker.weapon.damage_die
+    else:
+        attack_bonus = attacker.atk_bonus
+        damage_bonus = attacker.damage_bonus
+        damage_die = attacker.damage_die
+    
     attacker.turn = False
     atk_roll = random.randint(1, 20)
 
@@ -322,21 +351,21 @@ def attack(attacker, defender):
             atk_roll = atk_roll2
 
     if atk_roll == CRITICAL_ROLL:
-        damage_roll1 = random.randint(1, attacker.damage_die)
-        damage_roll2 = random.randint(1, attacker.damage_die)
-        final_damage = damage_roll1 + damage_roll2 + attacker.damage_bonus
+        damage_roll1 = random.randint(1, damage_die)
+        damage_roll2 = random.randint(1, damage_die)
+        final_damage = damage_roll1 + damage_roll2 + damage_bonus
 
         defender.hp -= final_damage
-        print(f"{attacker.name} rolled a {atk_roll}! Critical hit! Damage: {damage_roll1} + {damage_roll2} + {attacker.damage_bonus} = {final_damage}")
+        print(f"{attacker.name} rolled a {atk_roll}! Critical hit! Damage: {damage_roll1} + {damage_roll2} + {damage_bonus} = {final_damage}")
         if defender.hp <= 0:
             defender.alive = False
             print(f"{defender.name} is dead!")
     
-    elif atk_roll + attacker.atk_bonus >= defender.ac:
-        damage = random.randint(1, attacker.damage_die)
-        final_damage = damage + attacker.damage_bonus
+    elif atk_roll + attack_bonus >= defender.ac:
+        damage = random.randint(1, damage_die)
+        final_damage = damage + damage_bonus
         defender.hp -= final_damage
-        print(f"{attacker.name} rolled a {atk_roll} + {attacker.atk_bonus}! Hit! Damage: {damage} + {attacker.damage_bonus} = {final_damage}")
+        print(f"{attacker.name} rolled a {atk_roll} + {attack_bonus}! Hit! Damage: {damage} + {damage_bonus} = {final_damage}")
         if defender.hp <= 0:
             defender.alive = False
             print(f"{defender.name} is dead!")
@@ -366,7 +395,7 @@ def enemy_round(encounter):
             # encounter.party[target] is the party member being attacked
             print(f"{enemy.name} is attacking {encounter.party[target].name}")
             time.sleep(1)
-            attack(enemy, encounter.party[target])
+            attack(enemy, encounter.party[target], False)
             time.sleep(1)
     # after all enemy attacks happen, reset all .turn properties, as a new round is occuring
     for character in encounter.party:
@@ -391,6 +420,7 @@ def enumerate_enemies(enemies):
             enemy.name = enemy_type
         else:
             enemy.name = f"{enemy_type} {seen[enemy_type]}"
+            enemy.char = str(seen[enemy_type])
 
 class Encounter:
     def __init__(self, party, enemies, positions, battle_grid):
@@ -400,7 +430,7 @@ class Encounter:
         self.battle_grid = battle_grid
         self.win = False
         self.complete = False
-
+#TODO REMOVE FUNCTION
 def test_encounter():
     party = [Fighter(), Wizard(), Rogue(), Cleric()]
     enemies = [Bandit(), Bandit(), Bandit(), Bandit(),
@@ -408,103 +438,6 @@ def test_encounter():
     positions = generate_starting_positions(party, enemies)
 
     return Encounter(party, enemies, positions)
-
-class Bandit:
-    def __init__(self):
-        self.name = "Bandit"
-        self.ac = 12
-        self.max_hp = 11
-        self.hp = self.max_hp
-        self.atk_bonus = 3
-        self.damage_die = 6
-        self.damage_bonus = 1
-        self.alive = True
-        self.turn = True
-        self.char = "B"
-        self.defend = False
-
-class Fighter:
-    def __init__(self):
-        self.name = "Fighter"
-        self.ac = 16
-        self.max_hp = 13
-        self.hp = self.max_hp
-        self.atk_bonus = 5
-        self.damage_die = 8
-        self.damage_bonus = 5
-        self.alive = True
-        self.turn = True
-        self.char = "F"
-        self.defend = False
-
-class Rogue:
-    def __init__(self):
-        self.name = "Rogue"
-        self.ac = 14
-        self.max_hp = 10
-        self.hp = self.max_hp
-        self.atk_bonus = 5
-        self.damage_die = 6
-        self.damage_bonus = 5
-        self.alive = True
-        self.turn = True
-        self.char = "R"
-        self.defend = False
-
-class Wizard:
-    def __init__(self):
-        self.name = "Wizard"
-        self.ac = 12
-        self.max_hp = 8
-        self.hp = self.max_hp
-        self.atk_bonus = 2
-        self.damage_die = 6
-        self.damage_bonus = 0
-        self.alive = True
-        self.turn = True
-        self.char = "W"
-        self.defend = False
-
-class Cleric:
-    def __init__(self):
-        self.name = "Cleric"
-        self.ac = 16
-        self.max_hp = 10
-        self.hp = self.max_hp
-        self.atk_bonus = 4
-        self.damage_die = 6
-        self.damage_bonus = 2
-        self.alive = True
-        self.turn = True
-        self.char = "C"
-        self.defend = False
-
-class Weapon:
-    def __init__(self, name, bonus_atk, bonus_dmg_die, bonus_dmg):
-        self.name = name
-        self.bonus_atk = bonus_atk
-        self.bonus_dmg_die = bonus_dmg_die
-        self.bonus_dmg = bonus_dmg
-
-#Example weapon subclasses
-class IronSword(Weapon):
-    def __init__(self):
-        super().__init__("Iron Sword", 0, 10, 5)
-
-class WoodenStaff(Weapon):
-    def __init__(self):
-        super().__init__("Wooden Staff", 0, 10, 2)
-
-class Dagger(Weapon):
-    def __init__(self):
-        super().__init__("Dagger", 0, 10, 4)
-        
-# Function to equip a weapon to any of your teammate's character objects
-def equip_weapon(character, weapon):
-    character.atk_bonus += weapon.bonus_atk
-    character.damage_die = weapon.bonus_dmg_die
-    character.damage_bonus += weapon.bonus_dmg
-    print(f"{character.name} equipped the {weapon.name}!")
 
 #takes in an encounter object
 def combat(encounter):
@@ -514,8 +447,12 @@ def combat(encounter):
     encounter.battle_grid = generate_battle_grid(encounter)
     update_combatants(encounter)
     
+
     # core game loop
     while True:
+        
+        for character in encounter.party:
+            character.turn = True
 
         # check if the encounter is complete. If it is, break
         if encounter.complete == True:
@@ -544,12 +481,11 @@ def combat(encounter):
         if all(enemies.alive == False for enemies in encounter.enemies):
             encounter.win = True
             encounter.complete = True
-            break
+            return True
         # enemy round
         enemy_round(encounter)
 
         for character in encounter.party:
-            character.turn = True
             character.defend = False
 
     if encounter.win == True:
@@ -606,8 +542,10 @@ def main():
 
     if encounter.win == True:
         print("You win!")
+        return True
     else:
         print("You Lose.")
+        return False
 
 if __name__ == "__main__":
     main()
