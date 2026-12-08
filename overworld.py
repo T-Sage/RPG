@@ -323,7 +323,7 @@ def initiate_combat(x, y, enemies= []):
     print("You are being attacked!")
     time.sleep(2)
 
-    victory = combat(Encounter(party, enemies, positions={}))
+    victory = combat(Encounter(party, enemies, positions={}, battle_grid = {}))
 
     if victory:
         total_xp = sum(enemy.experience for enemy in enemies)
