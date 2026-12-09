@@ -12,6 +12,11 @@ PLAYER_ANIMATION_SPEED = 100 # milliseconds per frame
 PLAYER_MOVEMENT_SPEED = 150 # milliseconds per tile
 PLAYER_FRAME_COUNT = 8
 
+dt = 0
+
+
+
+
 def cut_tile(tileset, column, row):
 	rect = pygame.Rect(
 		column * SOURCE_TILE_SIZE,
@@ -151,6 +156,114 @@ class PlayerAnimation:
 
 		return self.animations[self.direction][self.current_frame]
 
+class GameStateManager:
+	def __init__(self, current_state):
+		self.current_state = current_state
+	
+	def get_state(self):
+		return self.current_state
+	
+	def set_state(self, state):
+		self.current_state = state
+
+class MainMenu:
+	def __init__(self, screen, game_state_manager):
+		self.screen = screen
+		self.game_state_manager = game_state_manager
+		self.font = pygame.font.SysFont(None, 48)
+		self.text_surface = self.font.render("This is the main menu. Hit enter to proceed.", True, (255, 255, 255))
+		self.text_rect = self.text_surface.get_rect(center=(SCREEN_WIDTH/2,SCREEN_HEIGHT/2))
+
+	def run(self):
+		#All Main Menu Behavior is defined here
+		
+
+		self.screen.fill('black')
+		self.screen.blit(self.text_surface, self.text_rect)
+
+		
+
+class Overworld:
+	movement_timer = 0
+	last_direction = None
+
+
+	key_directions = {
+		pygame.K_UP: "n",
+		pygame.K_RIGHT: "e",
+		pygame.K_DOWN: "s",
+		pygame.K_LEFT: "w"
+	}
+
+	def __init__(self, screen, game_state_manager, tiles, player):
+		self.screen = screen
+		self.game_state_manager = game_state_manager
+		self.tiles = tiles
+		self.player = player
+	
+	def run(self):
+		#All overworld behavior is defined here
+		# Check keyboard input
+		keys = pygame.key.get_pressed()
+
+		direction = next(
+			(
+				direction
+				for key, direction in self.key_directions.items()
+				if keys[key]
+			),
+			None
+		)
+
+		moving = direction is not None
+
+		# Handle movement
+		if moving:
+			self.player.set_direction(direction)
+
+			if direction != self.last_direction:
+				self.movement_timer = 0
+
+				message = overworld.move(direction)
+
+				if message:
+					print(message)
+
+				self.last_direction = direction
+
+			else:
+				self.movement_timer += dt
+
+				if self.movement_timer >= PLAYER_MOVEMENT_SPEED:
+					self.movement_timer -= PLAYER_MOVEMENT_SPEED
+
+					message = overworld.move(direction)
+
+					if message:
+						print(message)
+
+		else:
+			self.movement_timer = 0
+			self.last_direction = None
+
+		# Update player animation
+		self.player.update(dt, moving)
+
+		# Draw everything
+		self.screen.fill((0, 0, 0))
+
+		draw_overworld(self.screen, self.tiles, self.player.get_image())
+
+class Combat:
+	def __init__(self, screen, game_state_manager):
+		self.screen = screen
+		self.game_state_manager = game_state_manager
+	
+	def run(self):
+		self.screen.fill('red')
+		#All Combat screen behavior is defined here
+
+
 def main():
 	pygame.init()
 	pygame.display.init()
@@ -179,81 +292,32 @@ def main():
 
 	clock = pygame.time.Clock()
 
-	key_directions = {
-		pygame.K_UP: "n",
-		pygame.K_RIGHT: "e",
-		pygame.K_DOWN: "s",
-		pygame.K_LEFT: "w"
-	}
 
-	movement_timer = 0
-	last_direction = None
 
 	running = True
 
+	game_state_manager = GameStateManager('main menu') #currently hardcoded to start at overworld. Will want to start at main menu eventually
+	main_menu_state = MainMenu(screen, game_state_manager)
+	overworld_state = Overworld(screen, game_state_manager, tiles, player)
+	combat_state = Combat(screen, game_state_manager)
+
+	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state}
+
 	while running:
+		global dt 
 		dt = clock.tick(60)
 
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 
 				running = False
-
+			if event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'main menu': #keypresses on main menu
+				if event.key == pygame.K_RETURN:
+					game_state_manager.set_state('overworld') #set state to overworld
 		if not running:
 			break
 
-		# Check keyboard input
-		keys = pygame.key.get_pressed()
-
-		direction = next(
-			(
-				direction
-				for key, direction in key_directions.items()
-				if keys[key]
-			),
-			None
-		)
-
-		moving = direction is not None
-
-		# Handle movement
-		if moving:
-			player.set_direction(direction)
-
-			if direction != last_direction:
-				movement_timer = 0
-
-				message = overworld.move(direction)
-
-				if message:
-					print(message)
-
-				last_direction = direction
-
-			else:
-				movement_timer += dt
-
-				if movement_timer >= PLAYER_MOVEMENT_SPEED:
-					movement_timer -= PLAYER_MOVEMENT_SPEED
-
-					message = overworld.move(direction)
-
-					if message:
-						print(message)
-
-		else:
-			movement_timer = 0
-			last_direction = None
-
-		# Update player animation
-		player.update(dt, moving)
-
-		# Draw everything
-		screen.fill((0, 0, 0))
-
-		draw_overworld(screen, tiles, player.get_image())
-
-
+		states[game_state_manager.get_state()].run() #runs the logic for the screen that is currently active
 		pygame.display.flip()
 	pygame.quit()
 
