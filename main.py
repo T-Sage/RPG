@@ -166,6 +166,11 @@ class GameStateManager:
 	def set_state(self, state):
 		self.current_state = state
 
+#IMPORTANT INFO FOR SCREEN CLASSES (MAIN MENU, OVERWORLD, COMBAT)
+#If you need a variable for a screen that exists only in that screen and it relies on pygame's initial setup (like the screen being available) it must be declared in the INIT function, see self.font in main menu
+#self.font depends on pygame's screen being initalized. This works because screen initialization happens after pygame initialization. You will get errors about the screen not being initialized otherwise.
+#Screen variables that don't require pygame initialization (see movement_timer in Overworld) can be made the normal way as just a class variable outside of the init function.
+
 class MainMenu:
 	def __init__(self, screen, game_state_manager):
 		self.screen = screen
@@ -179,9 +184,7 @@ class MainMenu:
 		
 
 		self.screen.fill('black')
-		self.screen.blit(self.text_surface, self.text_rect)
-
-		
+		self.screen.blit(self.text_surface, self.text_rect)		
 
 class Overworld:
 	movement_timer = 0
