@@ -196,6 +196,7 @@ def main():
 
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
+
 				running = False
 
 		if not running:
@@ -252,8 +253,12 @@ def main():
 
 		draw_overworld(screen, tiles, player.get_image())
 
+
 		pygame.display.flip()
 	pygame.quit()
+
+	
+
 
 if __name__ == "__main__":
 	main()
