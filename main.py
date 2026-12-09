@@ -65,6 +65,51 @@ def draw_overworld(screen, tiles, player_image=None):
 			(player_screen_x, player_screen_y, DISPLAY_TILE_SIZE, DISPLAY_TILE_SIZE),
 		)
 
+class GameStateManager:
+	def __init__(self, current_state):
+		self.current_state = current_state
+	
+	def get_state(self):
+		return self.current_state
+	
+	def set_state(self, state):
+		self.current_state = state
+
+class MainMenu:
+	def __init__(self, screen, game_state_manager):
+		self.screen = screen
+		self.game_state_manager = game_state_manager
+
+	def run(self):
+		#All Main Menu Behavior is defined here
+		font = pygame.font.SysFont(None, 48)
+		text_surface = font.render("This is the main menu. Hit enter to proceed.", True, (255, 255, 255))
+		text_rect = text_surface.get_rect(center=(SCREEN_WIDTH/2,SCREEN_HEIGHT/2))
+
+		self.screen.fill('black')
+		self.screen.blit(text_surface, text_rect)
+
+class Overworld:
+	def __init__(self, screen, game_state_manager, tiles):
+		self.screen = screen
+		self.game_state_manager = game_state_manager
+		self.tiles = tiles
+	
+	def run(self):
+		#All overworld behavior is defined here
+		self.screen.fill((0, 0, 0))
+		draw_overworld(self.screen, self.tiles)
+
+class Combat:
+	def __init__(self, screen, game_state_manager):
+		self.screen = screen
+		self.game_state_manager = game_state_manager
+	
+	def run(self):
+		self.screen.fill('red')
+		#All Combat screen behavior is defined here
+
+
 def main():
 	pygame.init()
 
@@ -94,21 +139,32 @@ def main():
 		pygame.K_LEFT: "w"
 	}
 	running = True
+
+	game_state_manager = GameStateManager('main menu') #currently hardcoded to start at overworld. Will want to start at main menu eventually
+	main_menu_state = MainMenu(screen, game_state_manager)
+	overworld_state = Overworld(screen, game_state_manager,tiles)
+	combat_state = Combat(screen, game_state_manager)
+	
+	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state}
+
 	while running:
 		# Process Player inputs.
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 				pygame.quit()
-			if event.type == pygame.KEYDOWN:
+				return
+			if event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'overworld': #keypresses during overworld state
 				direction = key_directions.get(event.key)
 				if direction:
 					message = overworld.move(direction)
 					if message:
 						print(message) # Temporary
 
-		screen.fill((0, 0, 0))
-		draw_overworld(screen, tiles)
+			if event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'main menu': #keypresses on main menu
+				if event.key == pygame.K_RETURN:
+					game_state_manager.set_state('overworld') #set state to overworld
 
+		states[game_state_manager.get_state()].run() #runs the logic for the screen that is currently active
 		pygame.display.flip() # Refresh on-screen display
 		clock.tick(60)        # Wait until next frame (at 60 FPS)
 
