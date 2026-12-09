@@ -541,8 +541,8 @@ difficulty_multiplier = [None, 0.85, 1.0, 1.15, 1.3, 1.5]
 def enemy_creation(zone: int, difficulty: int, level: int) -> list:
     enemies = []
     temp = enemy_types[zone][difficulty]
-    #total_enemies = random.randint(1, 4)
-    total_enemies = 4
+    total_enemies = random.randint(1, 5)
+    # total_enemies = 4
     for i in range(total_enemies):
         enemy_class = random.choice(temp)
         enemies.append(enemy_class(level=level))

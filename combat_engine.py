@@ -282,8 +282,7 @@ def action_select(selected_char, encounter):
             # prompt user for the target of their attack
             target = enemy_select(encounter)
             #check for adjacency
-            # if adjacent(selected_char, target, encounter):
-            if True:
+            if adjacent(selected_char, target, encounter):
                 # run attack method with user selections
                 attack(selected_char, target, True)
                 break
