@@ -97,6 +97,8 @@ def main():
 	while running:
 		# Process Player inputs.
 		for event in pygame.event.get():
+			if event.type == pygame.QUIT:
+				pygame.quit()
 			if event.type == pygame.KEYDOWN:
 				direction = key_directions.get(event.key)
 				if direction:
@@ -110,7 +112,7 @@ def main():
 		pygame.display.flip() # Refresh on-screen display
 		clock.tick(60)        # Wait until next frame (at 60 FPS)
 
-	pygame.quit()
+	
 
 if __name__ == "__main__":
 	main()
