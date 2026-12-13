@@ -24,6 +24,7 @@ tutorial_status = [True, True]
 TUTORIAL_TEXT = ["To select what direction to move, type north, east, south, or west, or n, e, s, or w.", "At a town, you may buy, sell, rest, or exit. Additionally, you may talk with the leader of the town with the talk commmand."]
 party = [Fighter(), Wizard(), Rogue(), Cleric()]
 num_steps_no_combat = 0
+game_difficulty = 3
 
 class Inventory:
     def __init__(self):
@@ -183,6 +184,7 @@ def handle_input():
             continue #unsuccessful command, so loop again.
     player_view()
     check_new_position()
+
 def move(selection):
     global player_x_coordinate
     global player_y_coordinate
@@ -217,7 +219,6 @@ def move(selection):
             return ""
 
     return ""
-
 
 
 #The function that handles what is supposed to happen when the player moves onto a new space. 
@@ -305,7 +306,6 @@ def buy(items_for_sale):
                 user_inventory.items.append([num_to_buy, conf_item_selection])
             print("Purchase complete.")
                 
-    
 
 def sell():
     global user_inventory
@@ -350,7 +350,7 @@ def initiate_combat(x, y, enemies= []):
         if not (1 <= zone_index <= 4):
             print("There are no enemies to fight here.")
             return
-        enemies = monster_creation.enemy_creation(zone_index, 1, 1)
+        enemies = monster_creation.enemy_creation(zone_index, game_difficulty, 1)
     possible_drops = []
     for enemy in enemies:
         possible_drops.extend(enemy.item_drops)
@@ -459,10 +459,12 @@ def king_interaction():
     else:
         dialogue.dialogue(dialogue.KING_DIALOGUE)
         quest_flags.talked_to_king = True
+
 def main():
     setupMap()
     player_view()
     while True:
         handle_input() # handle player movement
+
 if __name__ == "__main__":
     main()
