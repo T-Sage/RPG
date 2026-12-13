@@ -456,9 +456,7 @@ def main():
 						optionsmenu.options_state_manager.set_state('item screen')
 			
 			elif current_state == 'town menu':
-				if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-					if townmenu.exit_button.collidepoint(event.pos):
-						game_state_manager.set_state('overworld')
+				town_menu_state.handle_event(event)
 			
 			elif current_state == 'demon menu':
 				if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
