@@ -137,13 +137,13 @@ class TownMenu:
 
 	def buy(self):
 		user_has_item = False
-		for item in user_inventory.items:
-			if item[1] == conf_item_selection:
-				item[0] = item[0] + num_to_buy
-				user_inventory.gold = user_inventory.gold - value
+		for item in self.inventory.items:
+			if item[1] == self.confirmed_selected_item:
+				item[0] = item[0] + self.num_to_buy
+				self.inventory.gold = self.inventory.gold - (self.confirmed_selected_item.value.value * self.num_to_buy)
 				user_has_item = True
 		if(user_has_item == False):
-			user_inventory.items.append([num_to_buy, conf_item_selection])
+			self.inventory.items.append([self.num_to_buy, self.confirmed_selected_item])
 
 	def sell(self):
 		self.inventory.gold = self.inventory.gold + (self.confirmed_selected_item[1].value.value * self.num_to_sell)
