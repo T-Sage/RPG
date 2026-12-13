@@ -6,7 +6,6 @@ class PartyMenu:
 		self.party = party
 	
 	def run(self):
-		self.screen.fill((0, 0, 0))
 
 		# Font
 		font = pygame.font.Font("fonts/PressStart2P-Regular.ttf", 16)
@@ -53,4 +52,3 @@ class PartyMenu:
 			self.screen.blit(ac, (x + 220, y + 40))
 			self.screen.blit(xp, (x + 220, y + 70))
 
-		pygame.display.flip()

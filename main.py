@@ -1,6 +1,6 @@
 import pygame
 import overworld
-import partymenu
+import optionsmenu
 SCREEN_WIDTH = 1920 // 2
 SCREEN_HEIGHT = 1080 // 2
 DISPLAY_TILE_SIZE = 48
@@ -15,6 +15,7 @@ PLAYER_FRAME_COUNT = 8
 dt = 0
 
 party = overworld.party
+inventory = overworld.user_inventory
 
 
 def cut_tile(tileset, column, row):
@@ -305,8 +306,8 @@ def main():
 	main_menu_state = MainMenu(screen, game_state_manager)
 	overworld_state = Overworld(screen, game_state_manager, tiles, player)
 	combat_state = Combat(screen, game_state_manager)
-	party_state = partymenu.PartyMenu(screen, game_state_manager, party)
-	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state, 'party menu':party_state}
+	option_menu_state = optionsmenu.OptionsMenu(screen, game_state_manager, party, inventory)
+	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state, 'option menu':option_menu_state}
 
 	while running:
 		global dt 
@@ -321,10 +322,16 @@ def main():
 					game_state_manager.set_state('overworld') #set state to overworld
 			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'overworld':
 				if event.key == pygame.K_ESCAPE:
-					game_state_manager.set_state('party menu')
-			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'party menu':
+					game_state_manager.set_state('option menu')
+			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'option menu':
 				if event.key == pygame.K_ESCAPE:
 					game_state_manager.set_state('overworld')
+			if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_state_manager.get_state() == 'option menu':
+				if optionsmenu.party_button.collidepoint(event.pos):
+					optionsmenu.options_state_manager.set_state('party screen')
+
+				elif optionsmenu.item_button.collidepoint(event.pos):
+					optionsmenu.options_state_manager.set_state('item screen')
 			else:
 				# print(event.type)
 				None #just need a line of valid code to not get a syntax error here.
