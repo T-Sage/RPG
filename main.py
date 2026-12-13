@@ -251,8 +251,10 @@ class Overworld:
 					self.movement_timer -= PLAYER_MOVEMENT_SPEED
 
 					message = overworld.move(direction)
-					if overworld.player_x_coordinate == 20 and overworld.player_y_coordinate == 15:
+					if overworld.player_x_coordinate == locations.LOCATIONDICT['town'][0] and overworld.player_y_coordinate == locations.LOCATIONDICT['town'][1]:
 						self.game_state_manager.set_state('town menu')
+					elif overworld.player_x_coordinate == locations.LOCATIONDICT['demon'][0] and overworld.player_y_coordinate == locations.LOCATIONDICT['demon'][1]:
+						self.game_state_manager.set_state('demon menu')
 
 					if message:
 						print(message)
