@@ -1,4 +1,7 @@
 from items import Items
+LOCATIONDICT = {'town':(20,15),'demon':(20,25)}
+# TOWN_LOCATION = (20,15)
+# DEMON_LOCATION = (20,25)
 
 class location:
     def __init__(self, location_type, identifier, displayChar, index, items_for_sale=None, ):
