@@ -1,6 +1,9 @@
 import pygame
 import overworld
 import optionsmenu
+import townmenu
+import demon_menu
+import locations
 SCREEN_WIDTH = 1920 // 2
 SCREEN_HEIGHT = 1080 // 2
 DISPLAY_TILE_SIZE = 48
@@ -231,6 +234,10 @@ class Overworld:
 				self.movement_timer = 0
 
 				message = overworld.move(direction)
+				if overworld.player_x_coordinate == locations.LOCATIONDICT['town'][0] and overworld.player_y_coordinate == locations.LOCATIONDICT['town'][1]:
+						self.game_state_manager.set_state('town menu')
+				elif overworld.player_x_coordinate == locations.LOCATIONDICT['demon'][0] and overworld.player_y_coordinate == locations.LOCATIONDICT['demon'][1]:
+						self.game_state_manager.set_state('demon menu')
 
 				if message:
 					print(message)
@@ -244,6 +251,8 @@ class Overworld:
 					self.movement_timer -= PLAYER_MOVEMENT_SPEED
 
 					message = overworld.move(direction)
+					if overworld.player_x_coordinate == 20 and overworld.player_y_coordinate == 15:
+						self.game_state_manager.set_state('town menu')
 
 					if message:
 						print(message)
@@ -307,7 +316,9 @@ def main():
 	overworld_state = Overworld(screen, game_state_manager, tiles, player)
 	combat_state = Combat(screen, game_state_manager)
 	option_menu_state = optionsmenu.OptionsMenu(screen, game_state_manager, party, inventory)
-	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state, 'option menu':option_menu_state}
+	town_menu_state = townmenu.TownMenu(screen, game_state_manager, party, inventory)
+	demon_menu_state = demon_menu.DemonMenu(screen, game_state_manager, party, inventory)
+	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state, 'option menu':option_menu_state,'town menu':town_menu_state, 'demon menu': demon_menu_state}
 
 	while running:
 		global dt 
@@ -326,12 +337,17 @@ def main():
 			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'option menu':
 				if event.key == pygame.K_ESCAPE:
 					game_state_manager.set_state('overworld')
-			if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_state_manager.get_state() == 'option menu':
+			elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_state_manager.get_state() == 'option menu':
 				if optionsmenu.party_button.collidepoint(event.pos):
 					optionsmenu.options_state_manager.set_state('party screen')
 
 				elif optionsmenu.item_button.collidepoint(event.pos):
 					optionsmenu.options_state_manager.set_state('item screen')
+			elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_state_manager.get_state() == 'town menu':
+				if townmenu.exit_button.collidepoint(event.pos):
+					game_state_manager.set_state('overworld')
+			elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and game_state_manager.get_state() == 'demon menu':
+					game_state_manager.set_state('overworld')
 			else:
 				# print(event.type)
 				None #just need a line of valid code to not get a syntax error here.
