@@ -338,9 +338,11 @@ def random_combat_generation():
     global num_steps_no_combat
     if random.randint(1,10) == 10 or num_steps_no_combat >= 9: #10% chance for encounter, or guaranteed on the 10th step without fighting
         num_steps_no_combat = 0
-        initiate_combat(player_x_coordinate, player_y_coordinate)
+        return True
+        #initiate_combat(player_x_coordinate, player_y_coordinate)
     else:
-        num_steps_no_combat = num_steps_no_combat + 1
+        return False
+        #num_steps_no_combat = num_steps_no_combat + 1
 
                 
 def initiate_combat(x, y, enemies= []):
