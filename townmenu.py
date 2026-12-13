@@ -1,8 +1,8 @@
 import pygame
+import locations
 button_width = 200
 button_height = 60
 button_x = 0
-exit_button= pygame.Rect(button_x, 200, button_width, button_height)
 
 class TownStateManager:
 	def __init__(self, current_state):
@@ -21,35 +21,41 @@ class TownMenu:
 		self.party = party
 		self.inventory = inventory
 		global button_x
-		global exit_button
 		button_y= self.screen.get_height() - button_height - self.screen.get_height()//12
 		button_x = self.screen.get_width() // 2 - button_width // 2
-		exit_button = pygame.Rect(button_x, button_y, button_width, button_height)
 		self.selected_option = 0  # 0: buy, 1: sell, 2: rest, 3, exit
 		self.button_rects = []
-
+		self.selected_item= 0
 		self.screen_state_manager = TownStateManager('menu')
 		self.title_font = pygame.font.SysFont("georgia", 96, bold=True)
 		self.menu_font = pygame.font.SysFont("georgia", 48, bold=True)
 		self.hint_font = pygame.font.SysFont("arial", 24)
-
+		self.regular_font = pygame.font.SysFont("georgia", 48)
+		self.num_to_sell = 0
+		self.num_to_buy = 0
 	
-	
-	def trigger_option(self):
-		if self.screen_state_manager.get_state() == 'menu':
-			if self.selected_option == 0:
-				self.buy()
-			elif self.selected_option == 1:
-				self.sell()
-			elif self.selected_option == 2:
-				self.rest()
-			else:
-				self.game_state_manager.set_state('overworld')
+		self.confirmed_selected_item = None
+	def trigger_menu_option(self):
+		if self.selected_option == 0:
+			self.screen_state_manager.set_state('buy')
+			self.selected_item = 0
+		elif self.selected_option == 1:
+			self.selected_item = 0
+			self.screen_state_manager.set_state('sell')
+		elif self.selected_option == 2:
+			self.rest()
+		else:
+			self.game_state_manager.set_state('overworld')
 			
-	def draw_button(self, text, center_x, is_selected):
-		btn_width, btn_height = self.screen.get_width()//5, 75
+	def draw_button(self, text, center_x, is_selected, height=-1, btn_width = -1):
+		if btn_width == -1: #if no btn_width passed
+			btn_width = self.screen.get_width()//5
+		btn_height = 75
 		rect = pygame.Rect(0, 0, btn_width, btn_height)
-		rect.center = (center_x, self.screen.get_height() - btn_height)
+		if height == -1: #if no height is input
+			rect.center = (center_x, self.screen.get_height() - btn_height)
+		else:
+			rect.center = (center_x, height - btn_height)
 
 		# Semi-transparent dark panel for readability over PlacementSample.png
 		panel = pygame.Surface((btn_width, btn_height), pygame.SRCALPHA)
@@ -72,26 +78,87 @@ class TownMenu:
 		return rect
 
 	def handle_event(self, event):
-		if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-			if exit_button.collidepoint(event.pos):
-				self.game_state_manager.set_state('overworld')
 		if self.screen_state_manager.get_state() == 'menu':
 			if event.type == pygame.KEYDOWN:
 				if event.key == pygame.K_LEFT:
 					self.selected_option = (self.selected_option - 1) % 4
 				if event.key == pygame.K_RIGHT:
-					self.selected_option= (self.selected_option + 1) % 4
+					self.selected_option = (self.selected_option + 1) % 4
 				elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-					self.trigger_option()
+					self.trigger_menu_option()
+		elif self.screen_state_manager.get_state() == 'sell':
+			if self.confirmed_selected_item == None:
+				if event.type == pygame.KEYDOWN:
+					if event.key == pygame.K_LEFT:
+						self.selected_item = (self.selected_item - 1) % len(self.inventory.items)
+					elif event.key == pygame.K_RIGHT:
+						self.selected_item = (self.selected_item + 1) % len(self.inventory.items)
+					elif event.key == pygame.K_RETURN:
+						self.confirmed_selected_item = self.inventory.items[self.selected_item]
+						self.num_to_sell = 0
+					elif event.key == pygame.K_ESCAPE:
+						self.selected_item = 0
+						self.screen_state_manager.set_state('menu')
+					
+			else:
+				if event.type == pygame.KEYDOWN:
+					if event.key == pygame.K_UP and self.num_to_sell < self.confirmed_selected_item[0]:
+						self.num_to_sell = self.num_to_sell + 1
+					if event.key == pygame.K_DOWN and self.num_to_sell > 0:
+						self.num_to_sell = self.num_to_sell - 1
+					if event.key == pygame.K_ESCAPE:
+						self.confirmed_selected_item = None
+					if event.key == pygame.K_RETURN:
+						self.sell()
+		elif self.screen_state_manager.get_state() == 'buy':
+			if event.type == pygame.KEYDOWN:
+				if self.confirmed_selected_item == None:
+					if event.key == pygame.K_LEFT:
+						self.selected_item = (self.selected_item - 1) % len(locations.locations[8].items_for_sale)
+					elif event.key == pygame.K_RIGHT:
+						self.selected_item = (self.selected_item + 1) % len(locations.locations[8].items_for_sale)
+					elif event.key == pygame.K_RETURN:
+						self.confirmed_selected_item = locations.locations[8].items_for_sale[self.selected_item]
+						self.num_to_buy = 0
+					elif event.key == pygame.K_ESCAPE:
+						self.selected_item = 0
+						self.screen_state_manager.set_state('menu')
+				else:
+					if event.type == pygame.KEYDOWN:
+						if event.key == pygame.K_UP and (self.num_to_buy + 1) * self.confirmed_selected_item.value.value <= self.inventory.gold:
+							self.num_to_buy = self.num_to_buy + 1
+						if event.key == pygame.K_DOWN and self.num_to_buy > 0:
+							self.num_to_buy = self.num_to_buy - 1
+						if event.key == pygame.K_ESCAPE:
+							self.confirmed_selected_item = None
+						if event.key == pygame.K_RETURN:
+							self.buy()
+					
 
 	def buy(self):
-		print("buy")
+		user_has_item = False
+		for item in user_inventory.items:
+			if item[1] == conf_item_selection:
+				item[0] = item[0] + num_to_buy
+				user_inventory.gold = user_inventory.gold - value
+				user_has_item = True
+		if(user_has_item == False):
+			user_inventory.items.append([num_to_buy, conf_item_selection])
 
 	def sell(self):
-		print("sell")
+		self.inventory.gold = self.inventory.gold + (self.confirmed_selected_item[1].value.value * self.num_to_sell)
+		self.confirmed_selected_item[0] = self.confirmed_selected_item[0] - self.num_to_sell
+		if self.confirmed_selected_item[0] == 0: #if player now has 0 of the item
+			del(self.inventory.items[self.selected_item])
+
+		self.confirmed_selected_item = None
+		self.selected_item = 0
+		self.screen_state_manager.set_state('menu')
 	
 	def rest(self):
-		print("rest")
+		for character in self.party:
+			character.hp = character.max_hp
+			character.alive = True
 
 
 	def run(self):
@@ -106,10 +173,42 @@ class TownMenu:
 		]
 
 		self.button_rects = []
+		if self.screen_state_manager.get_state() == 'sell':
+			if self.confirmed_selected_item != None:
+				text = self.regular_font.render(f"How many {self.confirmed_selected_item[1].value.name}s do you want to sell: {self.num_to_sell}.", True,(235, 235, 235))
+				text_rect = text.get_rect(center=(
+					self.screen.get_width() // 2,
+					self.screen.get_height() // 2
+				))
+				self.screen.blit(text, text_rect)
+			for i, item in enumerate(self.inventory.items):
+				rect_text = f"{item[1].value.name} {item[0]}x"
+				rect = self.draw_button(rect_text, self.screen.get_width() * (i + 0.5) / len(self.inventory.items), i == self.selected_item, height=300, btn_width=self.screen.get_width()//(len(self.inventory.items) + 1))
+				
+		if self.screen_state_manager.get_state() == 'buy':
+			if self.confirmed_selected_item != None:
+				text = self.regular_font.render(f"How many {self.confirmed_selected_item.value.name}s do you want to buy: {self.num_to_buy}.", True,(235, 235, 235))
+				text_rect = text.get_rect(center=(
+					self.screen.get_width() // 2,
+					self.screen.get_height() // 2
+				))
+				self.screen.blit(text, text_rect)
+				
+
+			for i, item in enumerate(locations.locations[8].items_for_sale):
+				rect_text = f"{item.value.name}: {item.value.value} gold"
+				rect = self.draw_button(rect_text, self.screen.get_width() * (i + 0.5) / len(locations.locations[8].items_for_sale), i == self.selected_item, height=300, btn_width=self.screen.get_width()//(len(locations.locations[8].items_for_sale) + 1))
 
 		for i, label in enumerate(options):
 			rect = self.draw_button(label, self.screen.get_width() * (i + 0.5) / 4, i == self.selected_option)
 			self.button_rects.append(rect)
+		
+		town_text = self.title_font.render("Town", True, (235,235,235))
+		text_rect= town_text.get_rect(center=(self.screen.get_width()//2,50))
+		self.screen.blit(town_text, text_rect)
+		gold_text = self.menu_font.render(F"Gold: {self.inventory.gold}", True, (235,235,235))
+		gold_text_rect = gold_text.get_rect(center=(150,50))
+		self.screen.blit(gold_text, gold_text_rect)
 
 
 
