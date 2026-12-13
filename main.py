@@ -1,6 +1,6 @@
 import pygame
 import overworld
-
+import partymenu
 SCREEN_WIDTH = 1920 // 2
 SCREEN_HEIGHT = 1080 // 2
 DISPLAY_TILE_SIZE = 48
@@ -14,7 +14,7 @@ PLAYER_FRAME_COUNT = 8
 
 dt = 0
 
-
+party = overworld.party
 
 
 def cut_tile(tileset, column, row):
@@ -184,7 +184,9 @@ class MainMenu:
 		
 
 		self.screen.fill('black')
-		self.screen.blit(self.text_surface, self.text_rect)		
+		self.screen.blit(self.text_surface, self.text_rect)	
+
+
 
 class Overworld:
 	movement_timer = 0
@@ -303,20 +305,30 @@ def main():
 	main_menu_state = MainMenu(screen, game_state_manager)
 	overworld_state = Overworld(screen, game_state_manager, tiles, player)
 	combat_state = Combat(screen, game_state_manager)
-
-	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state}
+	party_state = partymenu.PartyMenu(screen, game_state_manager, party)
+	states = {'main menu':main_menu_state, 'overworld':overworld_state, 'combat':combat_state, 'party menu':party_state}
 
 	while running:
 		global dt 
 		dt = clock.tick(60)
-
+		#note, never use break command. If multiple events are available in the same frame only the ones before the break command is done get handled.
+		#this causes the game to not close because closing the game shoots out multiple events in the same frame.
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
-
 				running = False
-			if event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'main menu': #keypresses on main menu
+			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'main menu': #keypresses on main menu
 				if event.key == pygame.K_RETURN:
 					game_state_manager.set_state('overworld') #set state to overworld
+			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'overworld':
+				if event.key == pygame.K_ESCAPE:
+					game_state_manager.set_state('party menu')
+			elif event.type == pygame.KEYDOWN and game_state_manager.get_state() == 'party menu':
+				if event.key == pygame.K_ESCAPE:
+					game_state_manager.set_state('overworld')
+			else:
+				# print(event.type)
+				None #just need a line of valid code to not get a syntax error here.
+
 		if not running:
 			break
 
