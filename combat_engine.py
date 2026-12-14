@@ -8,6 +8,7 @@ horiz_char = "="
 vert_char = "|"
 
 CRITICAL_ROLL = 20
+FLEE_DC = 10
 
 SELECT_SCREEN_WIDTH = 48
 SELECT_SCREEN_HEIGHT = 6
@@ -312,6 +313,14 @@ def defend(character):
     character.defend = True
     character.turn = False
 
+# rolls for the whole party to escape, returns True on success, and False on failure
+def attempt_flee(encounter):
+    roll = random.randint(1, 20)
+    if roll >= FLEE_DC:
+        log("Fled to safety!")
+        return True
+    log("Can't get away!")
+    return False
 
 # attack takes two characters as input, one attacker and one defender. first, the function sets 
 # the attacker's turn to false, then the function rolls a random number 1-20.
