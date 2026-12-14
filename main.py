@@ -408,13 +408,23 @@ def main():
 
     tileset = pygame.image.load(WORLD_TILE_ASSET_PATH).convert_alpha()
 
-    tile_positions = {
-        "forest": (4, 2),
-        "plains": (3, 1),
-        "mountain": (6, 2),
-        "ocean": (1, 5),
-        "desert": (3, 0),
-    }
+	tile_positions = {
+		"forest": (4, 2),
+		"plains": (3, 1),
+		"mountain": (6, 2),
+		"ocean": (1, 5),
+		"desert": (3, 0),
+		"starter town NW" : (3,7),
+		"starter town N" : (4,7),
+		"starter town NE" : (5,7),
+		"starter town W" : (3,8),
+		"starter town" : (4,8),
+		"starter town E" : (5,8),
+		"starter town SW" : (3,9),
+		"starter town S" : (4,9),
+		"starter town SE" : (5,9)
+
+	}
 
     tiles = {
         name: cut_tile(tileset, column, row)
