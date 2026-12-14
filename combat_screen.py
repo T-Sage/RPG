@@ -88,6 +88,7 @@ class Combat:
         for member in encounter.party:
             member.turn = True
             member.defend = False
+            member.remaining_movement = member.total_movement
         self.phase = "char"
         self.selected = None
         self.cursor = self.first_index(encounter.party, self.can_act)
