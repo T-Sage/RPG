@@ -423,8 +423,8 @@ def initiate_combat(x, y, enemies=None):
 
 def level_up_check(character):
         if character.xp >= character.level * 100:
-            character.level += 1
             character.xp -= character.level * 100
+            character.level += 1
             character.max_hp += 10
             character.hp = character.max_hp
             print(f"{character.name} has leveled up to level {character.level}! HP increased to {character.max_hp}.")
