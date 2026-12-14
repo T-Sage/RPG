@@ -482,13 +482,7 @@ def main():
                     game_state_manager.set_state('overworld')
 
             elif current_state == "option menu":
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                    game_state_manager.set_state("overworld")
-                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                    if optionsmenu.party_button.collidepoint(event.pos):
-                        optionsmenu.options_state_manager.set_state("party screen")
-                    elif optionsmenu.item_button.collidepoint(event.pos):
-                        optionsmenu.options_state_manager.set_state("item screen")
+                option_menu_state.handle_event(event)
 
             elif current_state == "town menu":
                 town_menu_state.handle_event(event)
