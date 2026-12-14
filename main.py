@@ -484,10 +484,8 @@ def main():
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     game_state_manager.set_state("option menu")
 
-            elif current_state == 'combat':
+            elif current_state == "combat":
                 combat_state.handle_event(event)
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                    game_state_manager.set_state('overworld')
 
             elif current_state == "option menu":
                 option_menu_state.handle_event(event)

@@ -17,6 +17,7 @@ MOVE_KEYS = {
         pygame.K_RIGHT: "right"
 }
 
+BACK_KEYS = [pygame.K_ESCAPE]
 
 class Combat:
     CELL = DISPLAY_TILE_SIZE
@@ -206,7 +207,7 @@ class Combat:
                 self.log_scroll = min(self.log_scroll + 1, max_scroll)
             elif event.key == pygame.K_DOWN:
                 self.log_scroll = max(self.log_scroll - 1, 0)
-            elif event.key in (pygame.K_RETURN, pygame.K_BACKSPACE):
+            elif event.key in BACK_KEYS:
                 self.show_log = False
             return
 
@@ -232,7 +233,7 @@ class Combat:
         elif self.phase == "action":
             if delta:
                 self.cursor = (self.cursor + delta) % len(self.actions)
-            elif event.key == pygame.K_BACKSPACE:
+            elif event.key in BACK_KEYS:
                 self.back_to_char()
             elif event.key == pygame.K_RETURN:
                 choice = self.actions[self.cursor]
@@ -254,7 +255,7 @@ class Combat:
         elif self.phase == "target":
             if delta:
                 self.move_cursor(delta, enemies, self.is_alive)
-            elif event.key == pygame.K_BACKSPACE:
+            elif event.key in BACK_KEYS:
                 self.phase = "action"
                 self.cursor = 0
                 self.message = ""
@@ -281,7 +282,7 @@ class Combat:
                     self.selected.remaining_movement = self.selected.remaining_movement - 1
                 else:
                     self.message = f"{self.selected.name} cannot move any further."
-            elif event.key in (pygame.K_RETURN, pygame.K_BACKSPACE):
+            elif event.key in (pygame.K_RETURN, *BACK_KEYS):
                 self.phase = "action"
                 self.cursor = self.actions.index("Move")
                 self.message = ""
