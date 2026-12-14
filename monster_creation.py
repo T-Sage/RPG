@@ -37,6 +37,8 @@ class Bandit:
         self.char = 'B'
         self.item_drops = [Items.BANDAGE, Items.POTION]
         self.experience = 50
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Bandit_Captain:
@@ -62,6 +64,8 @@ class Bandit_Captain:
         self.char = 'C'
         self.item_drops = [Items.POTION, Items.GOLD_POUCH]
         self.experience = 100
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Bandit_Deceiver:
@@ -87,6 +91,8 @@ class Bandit_Deceiver:
         self.char = 'D'
         self.item_drops = [Items.SMOKE_BOMB, Items.HI_POTION]
         self.experience = 300
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Bandit_Crime_Lord:
@@ -112,6 +118,8 @@ class Bandit_Crime_Lord:
         self.char = 'L'
         self.item_drops = [Items.ELIXIR, Items.GOLD_POUCH, Items.HI_POTION]
         self.experience = 500
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 class Demon:
     sprite_id = 11
@@ -136,6 +144,8 @@ class Demon:
         self.char = 'D'
         self.item_drops = [Items.ELIXIR]
         self.experience = 500 # temp number
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 class Ghoul:
     sprite_id = 32
@@ -160,6 +170,8 @@ class Ghoul:
         self.char = 'G'
         self.item_drops = [Items.ANTIDOTE, Items.BONE_DUST]
         self.experience = 75
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Lacedon_Ghoul:
@@ -185,6 +197,8 @@ class Lacedon_Ghoul:
         self.char = 'G'
         self.item_drops = [Items.ANTIDOTE, Items.POTION]
         self.experience = 100
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Goblin_Minion:
@@ -210,6 +224,8 @@ class Goblin_Minion:
         self.char = 'M'
         self.item_drops = [Items.GOBLIN_EAR, Items.BANDAGE]
         self.experience = 25
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Goblin_Warrior:
@@ -235,6 +251,8 @@ class Goblin_Warrior:
         self.char = 'W'
         self.item_drops = [Items.GOBLIN_EAR, Items.POTION]
         self.experience = 50
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Goblin_Boss:
@@ -260,6 +278,8 @@ class Goblin_Boss:
         self.char = 'Q'
         self.item_drops = [Items.GOBLIN_EAR, Items.GOLD_POUCH, Items.POTION]
         self.experience = 150
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Goblin_Hexer:
@@ -285,6 +305,8 @@ class Goblin_Hexer:
         self.char = 'H'
         self.item_drops = [Items.ANTIDOTE, Items.HI_POTION, Items.CURSED_AMULET]
         self.experience = 200
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Kobold_Warrior:
@@ -310,6 +332,8 @@ class Kobold_Warrior:
         self.char = 'K'
         self.item_drops = [Items.BANDAGE, Items.SMOKE_BOMB]
         self.experience = 50
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Winged_Kobold:
@@ -335,6 +359,8 @@ class Winged_Kobold:
         self.char = 'P'
         self.item_drops = [Items.POTION, Items.DRAGON_SCALE]
         self.experience = 75
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Skeleton:
@@ -360,6 +386,8 @@ class Skeleton:
         self.char = 'S'
         self.item_drops = [Items.BONE_DUST, Items.BANDAGE]
         self.experience = 50
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Warhorse_Skeleton:
@@ -385,6 +413,8 @@ class Warhorse_Skeleton:
         self.char = 'T'
         self.item_drops = [Items.BONE_DUST, Items.POTION]
         self.experience = 75
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Minotaur_Skeleton:
@@ -410,6 +440,8 @@ class Minotaur_Skeleton:
         self.char = 'M'
         self.item_drops = [Items.BONE_DUST, Items.HI_POTION]
         self.experience = 150
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Flaming_Skeleton:
@@ -435,6 +467,8 @@ class Flaming_Skeleton:
         self.char = 'F'
         self.item_drops = [Items.BONE_DUST, Items.CURSED_AMULET, Items.HI_POTION]
         self.experience = 200
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Zombie:
@@ -460,6 +494,8 @@ class Zombie:
         self.char = 'Z'
         self.item_drops = [Items.BANDAGE, Items.ANTIDOTE]
         self.experience = 50
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Ogre_Zombie:
@@ -485,6 +521,8 @@ class Ogre_Zombie:
         self.char = 'O'
         self.item_drops = [Items.POTION, Items.HI_POTION]
         self.experience = 300
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 
 class Beholder_Zombie:
@@ -510,6 +548,8 @@ class Beholder_Zombie:
         self.char = 'B'
         self.item_drops = [Items.ELIXIR, Items.CURSED_AMULET, Items.DRAGON_SCALE]
         self.experience = 300
+        self.max_move = 4
+        self.remaining_move = self.max_move
 
 #enemy_types [1] = Plains Biome
 #enemy_types [2] = Forest Biome

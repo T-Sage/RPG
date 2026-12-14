@@ -370,29 +370,54 @@ def enemy_round(encounter):
     log(f"The enemies take their turn.")
     #every enemy is going to make an attack
     for enemy in encounter.enemies:
-        #if enemy is alive and has not gone
         if enemy.alive == True and enemy.turn == True:
-            # create a list of the valid targets by their index in the party list
-            valid_targets = []
-            # Check every party member in the list, if they are alive, add them to the valid target list
-            # valid_targets is a list of the indexes of valid targets in the party list. 
-            for index, character in enumerate(encounter.party):
-                if character.alive == True:
-                    valid_targets.append(index)
+            #find the closest player character
+            closest_player = None
+            distance_dict = {}
+            for character in encounter.party:
+                distance_x = abs(encounter.positions[character][1] - encounter.positions[enemy][1])
+                distance_y = abs(encounter.positions[character][0] - encounter.positions[enemy][0])
+                total_distance = distance_x + distance_y
+                distance_dict[character] = total_distance
+            closest_player_distance = -1
+            for character in distance_dict:
+                if closest_player_distance == -1: #first character in dict
+                    closest_player = character
+                    closest_player_distance = distance_dict[character]
+                elif distance_dict[character] < closest_player_distance:
+                    closest_player = character
+                    closest_player_distance = distance_dict[character]
+            #now closest_player points to the closest player in the party to the enemy
+            if adjacent(enemy, closest_player, encounter):
+                attack(enemy, closest_player, False)
+            else:
+                distance_x = encounter.positions[closest_player][1] - encounter.positions[enemy][1]
+                distance_y = encounter.positions[closest_player][0] - encounter.positions[enemy][0]
+                while enemy.remaining_move > 0: #until enemy is out of moves
+                    if abs(distance_x) > abs(distance_y): #if the closest player is further on the x axis than the y axis
+                        if distance_x > 0: #closest character is to the right of the enemy
+                            # encounter.positions[enemy][1] = encounter.positions[enemy][1] + 1
+                            move(enemy, encounter, 'right')
+                        else: #closest character is to the left of the enemy
+                            # encounter.positions[enemy][1] = encounter.positions[enemy][1] - 1
+                            move(enemy, encounter, 'left')
+                    else: #closest player is further on the y axis than the x axis
+                        if distance_y > 0: #closest player is below enemy
+                            # encounter.positions[enemy][0] = encounter.positions[enemy][0] + 1
+                            move(enemy, encounter, 'down')
+                        else:
+                            # encounter.positions[enemy][0] = encounter.positions[enemy][0] + -1
+                            move(enemy, encounter, 'up')
+                    enemy.remaining_move = enemy.remaining_move - 1
+                if adjacent(enemy, closest_player, encounter): #Try to attack after moving
+                    attack(enemy, closest_player, False)
 
-            # break if all player controlled characters are dead
-            if not valid_targets:
-                break
-            # Target is assigned an index from the party member list, randomly selected from the valid targets.
-            target = valid_targets[random.randint(0,len(valid_targets)-1)]
-            # encounter.party[target] is the party member being attacked
-            log(f"{enemy.name} is attacking {encounter.party[target].name}")
-            attack(enemy, encounter.party[target], False)
-    # after all enemy attacks happen, reset all .turn properties, as a new round is occuring
+    #reset variables after end of enemy turn
     for character in encounter.party:
         character.turn = True
     for enemy in encounter.enemies:
         enemy.turn = True
+        enemy.remaining_move = enemy.max_move
 
 
 # enumerate_enemies adds a space followed by an integer to the name string of an enemy
