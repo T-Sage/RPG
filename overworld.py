@@ -387,7 +387,7 @@ def apply_victory_rewards(enemies):
     messages = []
     total_xp = sum(e.experience for e in enemies)
     xp_per_member = total_xp // len(party)
-    messages.append(f"Victory! Total XP earned: {total_xp} ({xp_total_member}) per member")
+    messages.append(f"Victory! Total XP earned: {total_xp} ({xp_per_member}) per member")
     for character in party:
         character.xp += xp_per_member
         level_up_check(character)
@@ -402,7 +402,7 @@ def apply_victory_rewards(enemies):
                     break
             else:
                 user_inventory.items.append([1, item])
-            messeges.append(f"Found 1 {item.value.name}")
+            messages.append(f"Found 1 {item.value.name}")
     return messages
 
 def initiate_combat(x, y, enemies=None):
