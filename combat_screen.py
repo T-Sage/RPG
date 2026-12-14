@@ -230,11 +230,16 @@ class Combat:
             elif event.key == pygame.K_RETURN:
                 target = enemies[self.cursor]
                 before = target.hp
-                combat_engine.attack(self.selected, target, True)
-                damage = before - target.hp
-                combat_engine.update_combatants(self.encounter)
-                self.message = ""
-                self.after_action()
+                if combat_engine.adjacent(self.selected,target,self.encounter):
+                    combat_engine.attack(self.selected, target, True)
+                    damage = before - target.hp
+                    combat_engine.update_combatants(self.encounter)
+                    self.message = ""
+                    self.after_action()
+                else:
+                    self.message = "attack not in range!"
+                    
+
 
         elif self.phase == "move":
             if event.key in MOVE_KEYS:
