@@ -1,6 +1,7 @@
 import pygame
 import overworld
 import combat_engine
+import random
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -29,6 +30,8 @@ class Combat:
     PANEL_HEIGHT = 200
     PANEL_TOP = SCREEN_HEIGHT - PANEL_HEIGHT
 
+    LOG_LINES = 5
+
     def __init__(self, screen, game_state_manager, tiles, player_animations):
         self.screen = screen
         self.game_state_manager = game_state_manager
@@ -44,6 +47,10 @@ class Combat:
         self.selected = None
         self.message = ""
         self.actions = ["Attack", "Defend", "Move"]
+        self.result = None
+
+        self.show_log = False
+        self.log_scroll = 0
 
     def get_enemy_sprite(self, enemy):
         number = getattr(enemy, "sprite_id", None)
@@ -82,10 +89,19 @@ class Combat:
         self.selected = None
         self.cursor = self.first_index(encounter.party, self.can_act)
         self.message = "Select a character."
+        self.show_log = False
+        self.log_scroll = 0
+        self.result = None
+        combat_engine.combat_log.clear()
 
     @staticmethod
     def can_act(character):
         return character.alive and character.turn
+
+    @staticmethod
+    def can_select(item):
+        # selectable menu items
+        return item == "log" or (item.alive and item.turn)
 
     @staticmethod
     def is_alive(character):
@@ -107,6 +123,45 @@ class Combat:
     def back_to_char(self):
         self.phase = "char"
         self.cursor = self.first_index(self.encounter.party, self.can_act)
+    
+    def check_outcome(self):
+        enemies = self.encounter.enemies
+        party = self.encounter.party
+
+        
+        if all(not enemy.alive for enemy in enemies):
+            for line in overworld.apply_victory_rewards(enemies):
+                combat_engine.log(line)
+            self.phase = "done"
+            self.result = "victory"
+            self.message = "You live to fight on another day"
+            return True
+
+        
+        if not any(character.alive for character in party):
+            self.phase = "done"
+            self.result = "defeat"
+            self.message = "You have met your demise"
+            return True
+
+        return False
+
+    def check_round_end(self):
+        party = self.encounter.party
+        if all(not character.turn or not character.alive for character in party):
+            combat_engine.enemy_round(self.encounter)
+            combat_engine.update_combatants(self.encounter)
+            for character in party:
+                character.defend = False
+
+    def after_action(self):
+        if self.check_outcome():
+            return
+        self.check_round_end()
+        if self.check_outcome():
+            return
+        self.back_to_char()
+
 
     def handle_event(self, event):
         if self.encounter is None or event.type != pygame.KEYDOWN:
@@ -115,11 +170,25 @@ class Combat:
         party = self.encounter.party
         enemies = self.encounter.enemies
         delta = {pygame.K_UP: -1, pygame.K_DOWN: 1}.get(event.key, 0)
+        
+        if self.show_log:
+            max_scroll = max(0, len(combat_engine.combat_log) - self.LOG_LINES)
+            if event.key == pygame.K_UP:
+                self.log_scroll = min(self.log_scroll + 1, max_scroll)
+            elif event.key == pygame.K_DOWN:
+                self.log_scroll = max(self.log_scroll - 1, 0)
+            elif event.key in (pygame.K_RETURN, pygame.K_BACKSPACE):
+                self.show_log = False
+            return
 
         if self.phase == "char":
             if delta:
-                self.move_cursor(delta, party, self.can_act)
+                self.move_cursor(delta, party + ["log"], self.can_select)
             elif event.key == pygame.K_RETURN:
+                if self.cursor == len(party):
+                    self.show_log = True
+                    self.log_scroll = 0
+                    return
                 character = party[self.cursor]
                 if not character.alive:
                     self.message = f"{character.name} is dead!"
@@ -144,8 +213,9 @@ class Combat:
                     self.message = "Select a target."
                 elif choice == "Defend":
                     combat_engine.defend(self.selected)
-                    self.message = f"{self.selected.name} is defending!"
-                    self.back_to_char()
+                    combat_engine.log(f"{self.selected.name} is defending!")
+                    self.message = ""
+                    self.after_action()
                 elif choice == "Move":
                     self.phase = "move"
                     self.message = "Use the arrow keys to move."
@@ -162,13 +232,9 @@ class Combat:
                 before = target.hp
                 combat_engine.attack(self.selected, target, True)
                 damage = before - target.hp
-                if damage > 0:
-                    self.message = f"{self.selected.name} hit {target.name} for {damage}."
-                else:
-                    self.message = f"{self.selected.name} missed {target.name}."
-                # removes dead enemies from the grid
                 combat_engine.update_combatants(self.encounter)
-                self.back_to_char()
+                self.message = ""
+                self.after_action()
 
         elif self.phase == "move":
             if event.key in MOVE_KEYS:
@@ -179,6 +245,16 @@ class Combat:
                 self.phase = "action"
                 self.cursor = self.actions.index("Move")
                 self.message = ""
+
+        elif self.phase == "done":
+            if event.key == pygame.K_RETURN:
+                if self.result == "defeat":
+                    for character in self.encounter.party:
+                        character.hp = character.max_hp
+                        character.alive = True
+                    self.game_state_manager.set_state("main menu")
+                else:
+                    self.game_state_manager.set_state("overworld")
 
     def draw_hp_row(self, name, hp, max_hp, x, y, width, highlight=False):
         if highlight:
@@ -204,8 +280,8 @@ class Combat:
         self.screen.blit(hp_text, (bar_x + bar_w + 10, y))
 
     def draw_status(self):
-        row_height = 40
-        top = self.PANEL_TOP + 20
+        row_height = 34
+        top = self.PANEL_TOP + 12
         half = SCREEN_WIDTH // 2
 
         for i, enemy in enumerate(self.encounter.enemies):
@@ -221,6 +297,14 @@ class Combat:
                 half + 40, top + i * row_height, half - 80,
                 self.phase == "char" and i == self.cursor,
             )
+
+        x = half + 40
+        y = top + len(self.encounter.party) * row_height
+        if self.phase == "char" and self.cursor == len(self.encounter.party):
+            pygame.draw.rect(
+                self.screen, (255, 215, 0), (x - 8, y - 3, half - 80 + 16, 30), 2
+            )
+        self.screen.blit(self.font.render("Log", True, (235, 235, 235)), (x, y))
 
     def outline(self, character, color):
         row, col = self.encounter.positions[character]
@@ -246,6 +330,22 @@ class Combat:
             color = (255, 215, 0) if chosen else (235, 235, 235)
             label = self.font.render(("> " if chosen else "   ") + action, True, color)
             self.screen.blit(label, (60, y))
+
+    def draw_log_view(self):
+        overlay = pygame.Surface((SCREEN_WIDTH, self.PANEL_HEIGHT), pygame.SRCALPHA)
+        overlay.fill((15, 15, 20, 250))
+        self.screen.blit(overlay, (0, self.PANEL_TOP))
+
+        title = self.font.render("Combat Log:", True, (255, 215, 0))
+        self.screen.blit(title, (40, self.PANEL_TOP + 10))
+
+        log = combat_engine.combat_log
+        end = len(log) - self.log_scroll
+        lines = log[max(0, end - self.LOG_LINES):end]
+        
+        for i, line in enumerate(lines):
+            text = self.font.render(line, True, (230, 230, 230))
+            self.screen.blit(text, (40, self.PANEL_TOP + 44 + i * 28))
 
     def run(self):
         self.screen.fill((20, 20, 28))
@@ -291,11 +391,15 @@ class Combat:
         )
         self.draw_status()
 
-        if self.phase == "action":
+        if self.show_log:
+            self.draw_log_view()
+        elif self.phase == "action":
             self.draw_action_menu()
 
-        if self.message:
-            text = self.font.render(self.message, True, (255, 255, 255))
+        latest = combat_engine.combat_log[-1] if combat_engine.combat_log else ""
+        shown = self.message or latest
+        if shown:
+            text = self.font.render(shown, True, (255, 255, 255))
             bg = text.get_rect(topleft=(20, self.PANEL_TOP - 36)).inflate(16, 8)
             pygame.draw.rect(self.screen, (15, 15, 20), bg)
             self.screen.blit(text, (bg.x + 8, bg.y + 4))

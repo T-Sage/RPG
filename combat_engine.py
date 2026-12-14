@@ -29,7 +29,10 @@ PLAYER_COL = (MIDPOINT + 5) - 1
 STARTFROM_ROW = 4
 CHAR_SPACING = 2
 
+combat_log = []
 
+def log(message):
+    combat_log.append(message)
 
 class Tile:
     def __init__(self, char, nostep):
@@ -219,7 +222,6 @@ def move(selected_char, encounter, mv_selection):
     # characters positions are saved "upside-down" i.e.: (y, x)
     # for example figter's default position is (2, 16) zero indexed!
     # meaning the fighter's initial location is 3 down from the top, and 17 to the right 
-    print(selected_char.name + "'s position: " + str(encounter.positions[selected_char]))
     
     pos_tuple = list(encounter.positions[selected_char])
 
@@ -332,7 +334,7 @@ def attack(attacker, defender, is_player_character):
     # hack-ish system for disadvantage. strongly considering adding seperate methods to handle d20 rolls and 
     # d20 rolls with disadvantage to keep the attack method a little cleaner
     if defender.defend == True:
-        print(f"{attacker.name} has disadvantage!")
+        log(f"{attacker.name} has disadvantage!")
         atk_roll2 = random.randint(1, 20)
 
         if atk_roll2 < atk_roll:
@@ -344,29 +346,28 @@ def attack(attacker, defender, is_player_character):
         final_damage = damage_roll1 + damage_roll2 + damage_bonus
 
         defender.hp -= final_damage
-        print(f"{attacker.name} rolled a {atk_roll}! Critical hit! Damage: {damage_roll1} + {damage_roll2} + {damage_bonus} = {final_damage}")
+        log(f"{attacker.name} rolled a {atk_roll}! Critical hit! Damage: {damage_roll1} + {damage_roll2} + {damage_bonus} = {final_damage}")
         if defender.hp <= 0:
             defender.alive = False
-            print(f"{defender.name} is dead!")
+            log(f"{defender.name} is dead!")
     
     elif atk_roll + attack_bonus >= defender.ac:
         damage = random.randint(1, damage_die)
         final_damage = damage + damage_bonus
         defender.hp -= final_damage
-        print(f"{attacker.name} rolled a {atk_roll} + {attack_bonus}! Hit! Damage: {damage} + {damage_bonus} = {final_damage}")
+        log(f"{attacker.name} rolled a {atk_roll} + {attack_bonus}! Hit! Damage: {damage} + {damage_bonus} = {final_damage}")
         if defender.hp <= 0:
             defender.alive = False
-            print(f"{defender.name} is dead!")
+            log(f"{defender.name} is dead!")
 
     else:
-        print(f"{attacker.name} rolled a {atk_roll}! Miss!")
+        log(f"{attacker.name} rolled a {atk_roll}! Miss!")
 
 
 #enemy_round iterates through each enemy in the encounter enemy list, decides a random target for them to attack, and then has the enemy attack that target.
 #After all enemies attack, the round restarts, and the .turn property of all characters and enemies are reset to true.
 def enemy_round(encounter):
-    print(f"The enemies take their turn.")
-    time.sleep(1)
+    log(f"The enemies take their turn.")
     #every enemy is going to make an attack
     for enemy in encounter.enemies:
         #if enemy is alive and has not gone
@@ -378,20 +379,20 @@ def enemy_round(encounter):
             for index, character in enumerate(encounter.party):
                 if character.alive == True:
                     valid_targets.append(index)
+
+            # break if all player controlled characters are dead
+            if not valid_targets:
+                break
             # Target is assigned an index from the party member list, randomly selected from the valid targets.
             target = valid_targets[random.randint(0,len(valid_targets)-1)]
             # encounter.party[target] is the party member being attacked
-            print(f"{enemy.name} is attacking {encounter.party[target].name}")
-            time.sleep(1)
+            log(f"{enemy.name} is attacking {encounter.party[target].name}")
             attack(enemy, encounter.party[target], False)
-            time.sleep(1)
     # after all enemy attacks happen, reset all .turn properties, as a new round is occuring
     for character in encounter.party:
         character.turn = True
     for enemy in encounter.enemies:
         enemy.turn = True
-    print(f"Enemy turn over.")
-    time.sleep(1)
 
 
 # enumerate_enemies adds a space followed by an integer to the name string of an enemy
