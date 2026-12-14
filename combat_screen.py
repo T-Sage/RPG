@@ -10,6 +10,13 @@ from settings import (
     ENEMY_SPRITE_DIR,
 )
 
+MOVE_KEYS = {
+        pygame.K_UP: "up",
+        pygame.K_DOWN: "down",
+        pygame.K_LEFT: "left",
+        pygame.K_RIGHT: "right"
+}
+
 
 class Combat:
     CELL = DISPLAY_TILE_SIZE
@@ -140,7 +147,8 @@ class Combat:
                     self.message = f"{self.selected.name} is defending!"
                     self.back_to_char()
                 elif choice == "Move":
-                    self.message = "Move isn't hooked up yet."
+                    self.phase = "move"
+                    self.message = "Use the arrow keys to move."
 
         elif self.phase == "target":
             if delta:
@@ -161,6 +169,16 @@ class Combat:
                 # removes dead enemies from the grid
                 combat_engine.update_combatants(self.encounter)
                 self.back_to_char()
+
+        elif self.phase == "move":
+            if event.key in MOVE_KEYS:
+                self.message = combat_engine.move(
+                    self.selected, self.encounter, MOVE_KEYS[event.key]
+                )
+            elif event.key in (pygame.K_RETURN, pygame.K_BACKSPACE):
+                self.phase = "action"
+                self.cursor = self.actions.index("Move")
+                self.message = ""
 
     def draw_hp_row(self, name, hp, max_hp, x, y, width, highlight=False):
         if highlight:

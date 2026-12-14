@@ -215,7 +215,7 @@ def enemy_select(encounter):
 # make it so it's not possible to melee attack an enemy unless you're adjacent to them
 # solve map barriers. currently a character can cross the top of the map and appear at the bottom
 # like pacman!
-def move(selected_char, encounter):
+def move(selected_char, encounter, mv_selection):
     # characters positions are saved "upside-down" i.e.: (y, x)
     # for example figter's default position is (2, 16) zero indexed!
     # meaning the fighter's initial location is 3 down from the top, and 17 to the right 
@@ -223,44 +223,36 @@ def move(selected_char, encounter):
     
     pos_tuple = list(encounter.positions[selected_char])
 
-    while True:
-        mv_selection = input("Input up, down, left, right to move\n>").strip().lower()
+    new_row, new_col = pos_tuple
 
-        new_row, new_col = pos_tuple
+    if mv_selection == "up":
+        new_row -= 1
+    elif mv_selection == "down":
+        new_row += 1
+    elif mv_selection == "left":
+        new_col -= 1
+    elif mv_selection == "right":
+        new_col += 1
+    else:
+        return "Invalid input"
 
-        if mv_selection == "up":
-            new_row -= 1
-        elif mv_selection == "down":
-            new_row += 1
-        elif mv_selection == "left":
-            new_col -= 1
-        elif mv_selection == "right":
-            new_col += 1
-        else:
-            print("Invalid input")
-            continue
+    destination = encounter.battle_grid[new_row][new_col]
 
-        destination = encounter.battle_grid[new_row][new_col]
+    if destination.nostep == True:
+        return "Can't move there!"
 
-        if destination.nostep == True:
-            print("Can't move there!")
-            continue
+    if destination.occupant is not None:
+        return f"{destination.occupant.name} is standing there!"
 
-        if destination.occupant is not None:
-            print(f"{destination.occupant.name} is standing there!")
-            continue
 
-        old_tile = encounter.battle_grid[pos_tuple[0]][pos_tuple[1]]
-        old_tile.occupant = None
-        destination.occupant = selected_char
+    old_tile = encounter.battle_grid[pos_tuple[0]][pos_tuple[1]]
+    old_tile.occupant = None
+    destination.occupant = selected_char
 
-        pos_tuple = [new_row, new_col]
-        encounter.positions[selected_char] = tuple(pos_tuple)
-        break
-
-    print_battle_grid(encounter)
-    print_selection_screen(encounter)
-    return 0
+    pos_tuple = [new_row, new_col]
+    encounter.positions[selected_char] = tuple(pos_tuple)
+    
+    return ""
 
 def action_select(selected_char, encounter):
     print(f"" + selected_char.name + "'s available actions:")
