@@ -391,9 +391,9 @@ def enemy_round(encounter):
             if adjacent(enemy, closest_player, encounter):
                 attack(enemy, closest_player, False)
             else:
-                distance_x = encounter.positions[closest_player][1] - encounter.positions[enemy][1]
-                distance_y = encounter.positions[closest_player][0] - encounter.positions[enemy][0]
                 while enemy.remaining_move > 0: #until enemy is out of moves
+                    distance_x = encounter.positions[closest_player][1] - encounter.positions[enemy][1]
+                    distance_y = encounter.positions[closest_player][0] - encounter.positions[enemy][0]
                     if abs(distance_x) > abs(distance_y): #if the closest player is further on the x axis than the y axis
                         if distance_x > 0: #closest character is to the right of the enemy
                             # encounter.positions[enemy][1] = encounter.positions[enemy][1] + 1
@@ -409,6 +409,8 @@ def enemy_round(encounter):
                             # encounter.positions[enemy][0] = encounter.positions[enemy][0] + -1
                             move(enemy, encounter, 'up')
                     enemy.remaining_move = enemy.remaining_move - 1
+                    if adjacent(enemy, closest_player, encounter): #get out of the loop if you are now adjacent
+                        break 
                 if adjacent(enemy, closest_player, encounter): #Try to attack after moving
                     attack(enemy, closest_player, False)
 
