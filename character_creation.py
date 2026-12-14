@@ -39,6 +39,8 @@ class Barbarian:
         self.char = 'B'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -74,6 +76,8 @@ class Bard:
         self.char = 'D'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -108,6 +112,8 @@ class Cleric:
         self.char = 'C'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -139,6 +145,8 @@ class Druid:
         self.alive = True
         self.turn = True
         self.defend = False
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
         self.char = 'D'
         self.level = 1
@@ -177,6 +185,8 @@ class Fighter:
         self.char = 'F'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
     
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -211,6 +221,8 @@ class Monk:
         self.char = 'M'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -245,6 +257,8 @@ class Paladin:
         self.char = 'P'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -279,6 +293,8 @@ class Ranger:
         self.char = 'R'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -313,6 +329,8 @@ class Rogue:
         self.char = 'E'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -347,6 +365,8 @@ class Sorcerer:
         self.char = 'S'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -381,6 +401,8 @@ class Warlock:
         self.char = 'L'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -415,6 +437,8 @@ class Wizard:
         self.char = 'W'
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
+        self.total_movement = 6
+        self.remaining_movement = self.total_movement
     
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
