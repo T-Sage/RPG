@@ -375,10 +375,11 @@ def enemy_round(encounter):
             closest_player = None
             distance_dict = {}
             for character in encounter.party:
-                distance_x = abs(encounter.positions[character][1] - encounter.positions[enemy][1])
-                distance_y = abs(encounter.positions[character][0] - encounter.positions[enemy][0])
-                total_distance = distance_x + distance_y
-                distance_dict[character] = total_distance
+                if character.alive == True:
+                    distance_x = abs(encounter.positions[character][1] - encounter.positions[enemy][1])
+                    distance_y = abs(encounter.positions[character][0] - encounter.positions[enemy][0])
+                    total_distance = distance_x + distance_y
+                    distance_dict[character] = total_distance
             closest_player_distance = -1
             for character in distance_dict:
                 if closest_player_distance == -1: #first character in dict
