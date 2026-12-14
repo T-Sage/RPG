@@ -6,6 +6,7 @@ import townmenu
 import demon_menu
 import locations
 import combat_screen
+import monster_creation
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -16,6 +17,8 @@ from settings import (
 WORLD_TILE_ASSET_PATH = "assets/OverworldTileset.png"
 PLAYER_CHAR_ASSETS = "assets/Sprites/PlayerCharacter.png"
 MENU_BG_PATH = "assets/PlacementSample.png"
+
+DEMON_ASSETS = "assets/Monsters/Monster_11/monster_11_sheet.png"
 
 PLAYER_ANIMATION_SPEED = 100  # milliseconds per frame
 PLAYER_MOVEMENT_SPEED = 150  # milliseconds per tile
@@ -307,10 +310,12 @@ class Overworld:
         self.player = player
         self.combat_state = None
 
-    def start_combat(self):
-        enemies = overworld.start_encounter(
-                overworld.player_x_coordinate, overworld.player_y_coordinate
-        )
+    def start_combat(self, enemies = None):
+        if enemies == None:
+            enemies = overworld.start_encounter(
+                    overworld.player_x_coordinate, overworld.player_y_coordinate
+            )
+    
         if enemies:
             self.combat_state.start(enemies)
             self.game_state_manager.set_state("combat")
@@ -346,7 +351,7 @@ class Overworld:
                     and overworld.player_y_coordinate
                     == locations.LOCATIONDICT["demon"][1]
                 ):
-                    self.game_state_manager.set_state("demon menu")
+                    self.start_combat([ monster_creation.Skeleton(), monster_creation.Demon(), monster_creation.Skeleton(), monster_creation.Zombie()])
                 elif not message and overworld.check_tile_event() == "combat":
                     self.start_combat()
 
@@ -422,7 +427,8 @@ def main():
         "starter town E" : (5,8),
         "starter town SW" : (3,9),
         "starter town S" : (4,9),
-        "starter town SE" : (5,9)
+        "starter town SE" : (5,9),
+        "demon": (4, 2)
 
     }
 
@@ -433,6 +439,8 @@ def main():
 
     player_animations = load_player_spritesheet(PLAYER_CHAR_ASSETS)
     player = PlayerAnimation(player_animations)
+
+    # demon_animations = load_player_spritesheet(DEMON_ASSETS)
 
     clock = pygame.time.Clock()
     running = True

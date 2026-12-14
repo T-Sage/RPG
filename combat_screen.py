@@ -153,6 +153,7 @@ class Combat:
             combat_engine.update_combatants(self.encounter)
             for character in party:
                 character.defend = False
+                character.remaining_movement = character.total_movement
 
     def after_action(self):
         if self.check_outcome():
@@ -238,14 +239,18 @@ class Combat:
                     self.after_action()
                 else:
                     self.message = "attack not in range!"
-                    
+
 
 
         elif self.phase == "move":
             if event.key in MOVE_KEYS:
-                self.message = combat_engine.move(
-                    self.selected, self.encounter, MOVE_KEYS[event.key]
-                )
+                if self.selected.remaining_movement > 0:
+                    self.message = combat_engine.move(
+                        self.selected, self.encounter, MOVE_KEYS[event.key]
+                    )
+                    self.selected.remaining_movement = self.selected.remaining_movement - 1
+                else:
+                    self.message = f"{self.selected.name} cannot move any further."
             elif event.key in (pygame.K_RETURN, pygame.K_BACKSPACE):
                 self.phase = "action"
                 self.cursor = self.actions.index("Move")
