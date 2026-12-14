@@ -220,13 +220,24 @@ def move(selection):
 
     return ""
 
+def check_tile_event():
+    tile = overworldMap[player_y_coordinate][player_x_coordinate]
+    if tile.location_type == "geography":
+        if random_combat_generation():
+            return "combat"
+        elif tile.location_type == "town":
+            return "town"
+        elif tile.location_type == "quest" and tile.identifier == "demon":
+            return "demon"
+        return None
 
 #The function that handles what is supposed to happen when the player moves onto a new space. 
 def check_new_position():
     new_position = overworldMap[player_y_coordinate][player_x_coordinate]
     #print(f"The identifier of the tile you stepped on is {new_position.identifier}.") #debug print statement
     if new_position.location_type == "geography":
-        random_combat_generation()
+        if random_combat_generation():
+            initiate_combat(player_x_coordinate, player_y_coordinate)
         print(f"You entered a {new_position.identifier}") #if the player has landed on a generic piece of land
     elif new_position.location_type == "town": #if the player lands on a town
         entered_town(new_position)
@@ -341,61 +352,57 @@ def random_combat_generation():
         return True
         #initiate_combat(player_x_coordinate, player_y_coordinate)
     else:
+        num_steps_no_combat = num_steps_no_combat + 1
         return False
-        #num_steps_no_combat = num_steps_no_combat + 1
 
                 
-def initiate_combat(x, y, enemies= []):
+def start_encounter(x, y, enemies=None):
 
-    if enemies == []: #if not passed a list of enemies, aka a random encounter
+    if not enemies: #if not passed a list of enemies, aka a random encounter
         zone_index = overworldMap[y][x].index
         if not (1 <= zone_index <= 4):
             print("There are no enemies to fight here.")
-            return
+            return None
         enemies = monster_creation.enemy_creation(zone_index, game_difficulty, 1)
-    possible_drops = []
-    for enemy in enemies:
-        possible_drops.extend(enemy.item_drops)
+    return enemies
+
+def apply_victory_rewards(enemies):
+    messages = []
+    total_xp = sum(e.experience for e in enemies)
+    xp_per_member = total_xp // len(party)
+    messages.append(f"Victory! Total XP earned: {total_xp} ({xp_total_member}) per member")
+    for character in party:
+        character.xp += xp_per_member
+        level_up_check(character)
+
+    possible_drops = [d for e in enemies for d in e.item_drops]
+    if possible_drops:
+        for _ in range(random.randint(0, 2)):
+            item = random.choice(possible_drops)
+            for entry in user_inventory.items:
+                if entry[1] == item:
+                    entry[0] += 1
+                    break
+            else:
+                user_inventory.items.append([1, item])
+            messeges.append(f"Found 1 {item.value.name}")
+    return messages
+
+def initiate_combat(x, y, enemies=None):
+    enemies = start_encounter(x, y, enemies)
+    if enemies is None:
+        print("No enemies to fight here")
+        return
 
     print("You are being attacked!")
     time.sleep(2)
 
-    victory = combat(Encounter(party, enemies, positions={}, battle_grid = {}))
-
+    victory = combat(Encounter(party, enemies, positions={}, battle_grid={}))
     if victory:
-        total_xp = sum(enemy.experience for enemy in enemies)
-        xp_per_member = total_xp // len(party) 
-
-        print(f"\nVictory! Total XP earned: {total_xp} ({xp_per_member} XP per party member)")
-        for character in party:
-            character.xp += xp_per_member
-            level_up_check(character)
-
-        # 2. Existing item drop logic
-        if possible_drops:
-            rewards = []
-            num_rewards = random.randint(0, 2)
-            for i in range(num_rewards):
-                reward_item = random.choice(possible_drops)
-                rewards.append(reward_item)
-                added = False
-                for inv_entry in user_inventory.items:
-                    if inv_entry[1] == reward_item:
-                        inv_entry[0] += 1
-                        added = True
-                        break
-
-                if not added:
-                    user_inventory.items.append([1, reward_item])
-
-            if rewards:
-                print("Rewards: ", end="")
-                for item in rewards:
-                    print(f"1 {item.value.name}, ", end="")
-                print()
-
+        for line in apply_victory_rewards(enemies):
+            print(line)
         player_view()
-        return(victory)
+    return(victory)
 
 def level_up_check(character):
         if character.xp >= character.level * 100:

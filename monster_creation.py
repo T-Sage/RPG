@@ -14,6 +14,7 @@ def calc_pb(level: int) -> int:
 
 
 class Bandit:
+    sprite_id = 43
     def __init__(self, name: str = "Bandit", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 11, "DEX": 12, "CON": 12, "INT": 10, "WIS": 10, "CHA": 10}
@@ -39,6 +40,7 @@ class Bandit:
 
 
 class Bandit_Captain:
+    sprite_id = 74
     def __init__(self, name: str = "Bandit Captain", level: int = 2, scores: dict = None):
         if scores is None:
             scores = {"STR": 15, "DEX": 16, "CON": 14, "INT": 14, "WIS": 11, "CHA": 14}
@@ -63,6 +65,7 @@ class Bandit_Captain:
 
 
 class Bandit_Deceiver:
+    sprite_id = 83
     def __init__(self, name: str = "Bandit Deceiver", level: int = 7, scores: dict = None):
         if scores is None:
             scores = {"STR": 8, "DEX": 16, "CON": 14, "INT": 17, "WIS": 12, "CHA": 16}
@@ -87,6 +90,7 @@ class Bandit_Deceiver:
 
 
 class Bandit_Crime_Lord:
+    sprite_id = 108
     def __init__(self, name: str = "Bandit Crime Lord", level: int = 11, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 20, "CON": 14, "INT": 18, "WIS": 14, "CHA": 15}
@@ -110,6 +114,7 @@ class Bandit_Crime_Lord:
         self.experience = 500
 
 class Demon:
+    sprite_id = 11
     def __init__(self, name: str = "Demon", level: int = 11, scores: dict = None):
         if scores is None:
             scores = {"STR": 20, "DEX": 12, "CON": 14, "INT": 14, "WIS": 14, "CHA": 18}
@@ -130,8 +135,10 @@ class Demon:
         self.turn = True
         self.char = 'D'
         self.item_drops = [Items.ELIXIR]
+        self.experience = 500 # temp number
 
 class Ghoul:
+    sprite_id = 32
     def __init__(self, name: str = "Ghoul", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 13, "DEX": 15, "CON": 10, "INT": 7, "WIS": 10, "CHA": 6}
@@ -156,6 +163,7 @@ class Ghoul:
 
 
 class Lacedon_Ghoul:
+    sprite_id = 67
     def __init__(self, name: str = "Lacedon Ghoul", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 13, "DEX": 15, "CON": 10, "INT": 7, "WIS": 10, "CHA": 6}
@@ -180,6 +188,7 @@ class Lacedon_Ghoul:
 
 
 class Goblin_Minion:
+    sprite_id = 25
     def __init__(self, name: str = "Goblin Minion", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 8, "DEX": 15, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
@@ -204,6 +213,7 @@ class Goblin_Minion:
 
 
 class Goblin_Warrior:
+    sprite_id = 65
     def __init__(self, name: str = "Goblin Warrior", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 8, "DEX": 15, "CON": 10, "INT": 10, "WIS": 8, "CHA": 8}
@@ -228,6 +238,7 @@ class Goblin_Warrior:
 
 
 class Goblin_Boss:
+    sprite_id = 82
     def __init__(self, name: str = "Goblin Boss", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 15, "CON": 10, "INT": 10, "WIS": 8, "CHA": 10}
@@ -252,6 +263,7 @@ class Goblin_Boss:
 
 
 class Goblin_Hexer:
+    sprite_id = 107
     def __init__(self, name: str = "Goblin Hexer", level: int = 3, scores: dict = None):
         if scores is None:
             scores = {"STR": 8, "DEX": 16, "CON": 12, "INT": 16, "WIS": 10, "CHA": 10}
@@ -276,6 +288,7 @@ class Goblin_Hexer:
 
 
 class Kobold_Warrior:
+    sprite_id = 24
     def __init__(self, name: str = "Kobold Warrior", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 7, "DEX": 15, "CON": 9, "INT": 8, "WIS": 7, "CHA": 8}
@@ -300,6 +313,7 @@ class Kobold_Warrior:
 
 
 class Winged_Kobold:
+    sprite_id = 5
     def __init__(self, name: str = "Winged Kobold", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 7, "DEX": 16, "CON": 9, "INT": 8, "WIS": 7, "CHA": 8}
@@ -324,6 +338,7 @@ class Winged_Kobold:
 
 
 class Skeleton:
+    sprite_id = 12
     def __init__(self, name: str = "Skeleton", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 16, "CON": 15, "INT": 6, "WIS": 8, "CHA": 5}
@@ -348,6 +363,7 @@ class Skeleton:
 
 
 class Warhorse_Skeleton:
+    sprite_id = 71
     def __init__(self, name: str = "Warhorse Skeleton", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 18, "DEX": 12, "CON": 15, "INT": 2, "WIS": 8, "CHA": 5}
@@ -372,6 +388,7 @@ class Warhorse_Skeleton:
 
 
 class Minotaur_Skeleton:
+    sprite_id = 33
     def __init__(self, name: str = "Minotaur Skeleton", level: int = 2, scores: dict = None):
         if scores is None:
             scores = {"STR": 18, "DEX": 11, "CON": 15, "INT": 6, "WIS": 8, "CHA": 5}
@@ -396,6 +413,7 @@ class Minotaur_Skeleton:
 
 
 class Flaming_Skeleton:
+    sprite_id = 60
     def __init__(self, name: str = "Flaming Skeleton", level: int = 3, scores: dict = None):
         if scores is None:
             scores = {"STR": 10, "DEX": 14, "CON": 15, "INT": 10, "WIS": 15, "CHA": 8}
@@ -420,6 +438,7 @@ class Flaming_Skeleton:
 
 
 class Zombie:
+    sprite_id = 31
     def __init__(self, name: str = "Zombie", level: int = 1, scores: dict = None):
         if scores is None:
             scores = {"STR": 13, "DEX": 6, "CON": 16, "INT": 3, "WIS": 6, "CHA": 5}
@@ -444,6 +463,7 @@ class Zombie:
 
 
 class Ogre_Zombie:
+    sprite_id = 26
     def __init__(self, name: str = "Ogre Zombie", level: int = 2, scores: dict = None):
         if scores is None:
             scores = {"STR": 19, "DEX": 6, "CON": 18, "INT": 3, "WIS": 6, "CHA": 5}
@@ -468,6 +488,7 @@ class Ogre_Zombie:
 
 
 class Beholder_Zombie:
+    sprite_id = 17
     def __init__(self, name: str = "Beholder Zombie", level: int = 5, scores: dict = None):
         if scores is None:
             scores = {"STR": 14, "DEX": 8, "CON": 16, "INT": 3, "WIS": 8, "CHA": 5}

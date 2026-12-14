@@ -18,8 +18,8 @@ GROUND = "."
 BARRIER = "#"
 
 # information used by print_battle_grid 
-GRID_WIDTH = 24 # must be an even number
-GRID_HEIGHT = 16
+GRID_WIDTH = 32 # must be an even number
+GRID_HEIGHT = 17
 
 MIDPOINT = GRID_WIDTH // 2
 
