@@ -23,5 +23,12 @@ locations = [
     location(location_type = "town", identifier = "starter town", displayChar = 'T', items_for_sale = [Items.POTION, Items.ANTIDOTE], index = 8), #index 8
     location(location_type = "quest", identifier = "demon", displayChar = 'D', index = 9),
     None,
-    None,
+    location(location_type = "town", identifier = "starter town NW", displayChar = 'NW', index = 11),
+    location(location_type = "town", identifier = "starter town N", displayChar = 'N', index = 12),
+    location(location_type = "town", identifier = "starter town NE", displayChar = 'NE', index = 13),
+    location(location_type = "town", identifier = "starter town W", displayChar = 'W', index = 14),
+    location(location_type = "town", identifier = "starter town E", displayChar = 'E', index = 15),
+    location(location_type = "town", identifier = "starter town SW", displayChar = 'SW', index = 16),
+    location(location_type = "town", identifier = "starter town S", displayChar = 'S', index = 17),
+    location(location_type = "town", identifier = "starter town SE", displayChar = 'SE', index = 18),
     ]

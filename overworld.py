@@ -17,7 +17,7 @@ MAP_BOUNDARY = PARTY_VISION_RANGE    #The number of tiles away from the edge of 
 overworldMap = []
 #TODO create an actual starting location other than the top left of the continent.
 player_x_coordinate = 20
-player_y_coordinate = 16
+player_y_coordinate = 17
 #these two variables are used to handle tutorial text that only gets said one time. the same index in both represent the same tutorial.
 #i.e. tutorial_status[0] corresponds to TUTORIAL_TEXT[0]. tutorial_status = True indicates that the tutorial text needs to be printed the next time it is appropriate to do so.
 tutorial_status = [True, True]
@@ -58,6 +58,23 @@ def setupMap():
                 result = 8 #index 8 is starter town
             elif element == 'D':
                 result = 9 #index 9 is the demon
+            elif element == "NW":
+                result = 11
+            elif element == "N":
+                result = 12
+            elif element == "NE":
+                result = 13
+            elif element == "W":
+                result = 14
+            elif element == "E":
+                result = 15
+            elif element == "SW":
+                result = 16
+            elif element == "S":
+                result = 17
+            elif element == "SE":
+                result = 18
+
             else:
                 break
             overworldMap[indexI][indexJ] = locations[result]
