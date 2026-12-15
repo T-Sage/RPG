@@ -280,7 +280,8 @@ class Combat:
                     self.message = combat_engine.move(
                         self.selected, self.encounter, MOVE_KEYS[event.key]
                     )
-                    self.selected.remaining_movement = self.selected.remaining_movement - 1
+                    if self.message == "":
+                        self.selected.remaining_movement -= 1
                 else:
                     self.message = f"{self.selected.name} cannot move any further."
             elif event.key in (pygame.K_RETURN, *BACK_KEYS):
