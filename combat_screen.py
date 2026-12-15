@@ -37,7 +37,7 @@ class Combat:
         (SCREEN_WIDTH - GRID_COLS * CELL) // 2,
         (SCREEN_HEIGHT - GRID_ROWS * CELL) // 2,
     )
-    PANEL_HEIGHT = 200
+    PANEL_HEIGHT = 220
     PANEL_TOP = SCREEN_HEIGHT - PANEL_HEIGHT
 
     LOG_LINES = 5
@@ -60,8 +60,9 @@ class Combat:
         self.cursor = 0
         self.selected = None
         self.message = ""
-        self.actions = ["Attack", "Defend", "Move", "Use Item", "Flee"]
+        self.actions = ["Attack", "Defend", "Move", "Use Item", "Cast Spell", "Flee"]
         self.item_choice = None
+        self.spell_choice = None
         self.result = None
         self.title_font = pygame.font.SysFont("georgia", 72, bold=True)
         self.result_lines = []
@@ -152,6 +153,14 @@ class Combat:
     @staticmethod
     def usable_items():
         return [e for e in overworld.user_inventory.items if e[1].value.heal_amount > 0]
+
+    def spell_targets(self):
+        # returns (list of possible targets, function saying which are valid)
+        if self.spell_choice == "Magic Missile":
+            return self.encounter.enemies, self.is_alive
+        if self.spell_choice == "Revive":
+            return self.encounter.party, lambda c: not c.alive
+        return self.encounter.party, self.is_alive
 
     @staticmethod
     def can_select(item):
@@ -309,6 +318,13 @@ class Combat:
                         self.phase = "item"
                         self.cursor = 0
                         self.message = ""
+                elif choice == "Cast Spell":
+                    if not getattr(self.selected, "spells", None):
+                        self.message = f"{self.selected.name} has no spells."
+                    else:
+                        self.phase = "spell"
+                        self.cursor = 0
+                        self.message = ""
                 elif choice == "Flee":
                     self.flee()
 
@@ -354,6 +370,42 @@ class Combat:
                 self.message = ""
             elif event.key == pygame.K_RETURN:
                 self.use_selected_item(party[self.cursor])
+
+        elif self.phase == "spell":
+            spells = self.selected.spells
+            if delta:
+                self.cursor = (self.cursor + delta) % len(spells)
+            elif event.key in BACK_KEYS:
+                self.phase = "action"
+                self.cursor = self.actions.index("Cast Spell")
+                self.message = ""
+            elif event.key == pygame.K_RETURN:
+                if self.selected.remaining_spell_slots <= 0:
+                    self.message = "No spell slots left."
+                else:
+                    self.spell_choice = spells[self.cursor]
+                    targets, ok = self.spell_targets()
+                    self.phase = "spell_target"
+                    self.cursor = self.first_index(targets, ok)
+                    self.message = "Select a target."
+
+        elif self.phase == "spell_target":
+            targets, ok = self.spell_targets()
+            if delta:
+                self.move_cursor(delta, targets, ok)
+            elif event.key in BACK_KEYS:
+                self.phase = "spell"
+                self.cursor = self.selected.spells.index(self.spell_choice)
+                self.message = ""
+            elif event.key == pygame.K_RETURN:
+                target = targets[self.cursor]
+                if not ok(target):
+                    self.message = "Can't target that."
+                else:
+                    combat_engine.cast_spell(self.selected, self.spell_choice, target)
+                    combat_engine.update_combatants(self.encounter)
+                    self.message = ""
+                    self.after_action()
 
         elif self.phase == "move":
             if event.key in MOVE_KEYS:
@@ -418,14 +470,14 @@ class Combat:
             self.draw_hp_row(
                 enemy.name, enemy.hp, enemy.max_hp,
                 40, top + i * row_height, half - 80,
-                self.phase == "target" and i == self.cursor,
+                (self.phase == "target" or (self.phase == "spell_target" and self.spell_choice == "Magic Missile")) and i == self.cursor,
             )
 
         for i, member in enumerate(self.encounter.party):
             self.draw_hp_row(
                 member.name, member.hp, member.max_hp,
                 half + 40, top + i * row_height, half - 80,
-                self.phase in ("char", "item_target") and i == self.cursor,
+                (self.phase in ("char", "item_target") or (self.phase == "spell_target" and self.spell_choice != "Magic Missile")) and i == self.cursor,
             )
 
         x = half + 40
@@ -479,6 +531,21 @@ class Combat:
             text = f"{entry[1].value.name} x{entry[0]}"
             label = self.font.render(("> " if chosen else "   ") + text, True, color)
             self.screen.blit(label, (60, self.PANEL_TOP + 45 + row * 34))
+
+    def draw_spell_menu(self):
+        overlay = pygame.Surface((SCREEN_WIDTH, self.PANEL_HEIGHT), pygame.SRCALPHA)
+        overlay.fill((15, 15, 20, 245))
+        self.screen.blit(overlay, (0, self.PANEL_TOP))
+
+        slots = self.selected.remaining_spell_slots
+        title = self.font.render(f"Choose a spell ({slots} slots left)", True, (255, 215, 0))
+        self.screen.blit(title, (40, self.PANEL_TOP + 15))
+
+        for i, spell in enumerate(self.selected.spells):
+            chosen = i == self.cursor
+            color = (255, 215, 0) if chosen else (235, 235, 235)
+            label = self.font.render(("> " if chosen else "   ") + spell, True, color)
+            self.screen.blit(label, (60, self.PANEL_TOP + 45 + i * 34))
 
     def draw_log_view(self):
         overlay = pygame.Surface((SCREEN_WIDTH, self.PANEL_HEIGHT), pygame.SRCALPHA)
@@ -576,6 +643,8 @@ class Combat:
             self.draw_action_menu()
         elif self.phase == "item":
             self.draw_item_menu()
+        elif self.phase == "spell":
+            self.draw_spell_menu()
 
         latest = combat_engine.combat_log[-1] if combat_engine.combat_log else ""
         shown = self.message or latest

@@ -313,6 +313,31 @@ def defend(character):
     character.defend = True
     character.turn = False
 
+# casts a spell, costs one spell slot and the caster's turn
+def cast_spell(caster, spell, target):
+    caster.remaining_spell_slots -= 1
+    caster.turn = False
+
+    if spell == "Magic Missile":
+        # 3 darts, 1d4+1 each, never misses
+        damage = sum(random.randint(1, 4) + 1 for _ in range(3))
+        target.hp -= damage
+        log(f"{caster.name} casts Magic Missile on {target.name} for {damage} damage!")
+        if target.hp <= 0:
+            target.alive = False
+            log(f"{target.name} is dead!")
+
+    elif spell == "Heal":
+        old_hp = target.hp
+        amount = max(1, random.randint(1, 8) + caster.damage_bonus)
+        target.hp = min(target.hp + amount, target.max_hp)
+        log(f"{caster.name} casts Heal. {target.name} recovers {target.hp - old_hp} HP.")
+
+    elif spell == "Revive":
+        target.alive = True
+        target.hp = max(1, target.max_hp // 2)
+        log(f"{caster.name} casts Revive. {target.name} is back on their feet!")
+
 # rolls for the whole party to escape, returns True on success, and False on failure
 def attempt_flee(encounter):
     roll = random.randint(1, 20)

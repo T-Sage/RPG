@@ -120,6 +120,7 @@ class Cleric:
         self.has_ranged_attack = False
 
         self.remaining_spell_slots = self.total_spell_slots
+        self.spells = ["Heal", "Revive"]
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -455,6 +456,7 @@ class Wizard:
         self.total_spell_slots = 3
         self.has_ranged_attack = False
         self.remaining_spell_slots = self.total_spell_slots
+        self.spells = ["Magic Missile"]
     
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
