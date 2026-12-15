@@ -1,7 +1,6 @@
 import pygame
 import overworld
 import combat_engine
-from items import use_item
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -19,6 +18,14 @@ MOVE_KEYS = {
 }
 
 BACK_KEYS = [pygame.K_ESCAPE]
+
+CHAR_SPRITE_COORDS = {
+    "Fighter": ("CHAR_01.png", 7, 0),
+    "Rogue": ("CHAR_01.png", 2, 4),
+    "Cleric": ("CHAR_02.png", 1, 0),
+    "Wizard": ("CHAR_03.png", 10, 4),
+}
+
 
 class Combat:
     CELL = DISPLAY_TILE_SIZE
@@ -40,22 +47,54 @@ class Combat:
         self.encounter = None
         self.font = pygame.font.SysFont("arial", 22, bold=True)
         self.enemy_sprites = {}
+        self.char_sprites = {}
+        self._sheet_cache = {}
         self.floor_tile = tiles["plains"]
         self.barrier_tile = tiles["mountain"]
         self.party_sprite = player_animations["w"][0]
+        self.load_character_sprites()
 
         self.phase = "char"  # "char", "action", or "target"
         self.cursor = 0
         self.selected = None
         self.message = ""
-        self.actions = ["Attack", "Defend", "Move", "Use Item", "Flee",]
-        self.item_choice = None
+        self.actions = ["Attack", "Defend", "Move", "Flee"]
         self.result = None
         self.title_font = pygame.font.SysFont("georgia", 72, bold=True)
         self.result_lines = []
 
         self.show_log = False
         self.log_scroll = 0
+
+    def get_sheet(self, filename):
+        if filename not in self._sheet_cache:
+            path = f"assets/Sprites/{filename}"
+            try:
+                self._sheet_cache[filename] = pygame.image.load(path).convert_alpha()
+            except (FileNotFoundError, pygame.error):
+                print(f"Missing character sprite sheet: {path}")
+                self._sheet_cache[filename] = None
+        return self._sheet_cache[filename]
+
+    def load_character_sprites(self):
+        sprite_px = 48
+        sprite_py = 64
+        for class_name, (sheet_name, col, row) in CHAR_SPRITE_COORDS.items():
+            sheet = self.get_sheet(sheet_name)
+            if sheet is None:
+                continue
+            rect = pygame.Rect(col * sprite_px, row * sprite_py, sprite_px, sprite_py)
+            try:
+                frame = sheet.subsurface(rect).copy()
+                self.char_sprites[class_name] = pygame.transform.scale(
+                    frame, (self.CELL, self.CELL)
+                )
+            except ValueError:
+                print(f"Invalid sprite rect {rect} for {class_name} in {sheet_name}")
+
+    def get_party_sprite(self, character):
+        class_name = type(character).__name__
+        return self.char_sprites.get(class_name, self.party_sprite)
 
     def get_enemy_sprite(self, enemy):
         number = getattr(enemy, "sprite_id", None)
@@ -104,13 +143,6 @@ class Combat:
     @staticmethod
     def can_act(character):
         return character.alive and character.turn
-
-    @staticmethod
-    def usable_items():
-        return [
-            entry for entry in overworld.user_inventory.items
-            if entry[1].value.heal_amount > 0
-        ]
 
     @staticmethod
     def can_select(item):
@@ -203,20 +235,6 @@ class Combat:
         else:
             self.game_state_manager.set_state("overworld")
 
-    def use_selected_item(self, target):
-        entry = self.item_choice
-        if not use_item(entry[1], target, combat_engine.log):
-            self.message = ""
-            return
-
-        entry[0] -= 1
-        if entry[0] <= 0:
-            overworld.user_inventory.items.remove(entry)
-
-        self.selected.turn = False
-        self.message = ""
-        self.after_action()
-
     def handle_event(self, event):
         if self.encounter is None or event.type != pygame.KEYDOWN:
             return
@@ -272,13 +290,6 @@ class Combat:
                     self.after_action()
                 elif choice == "Move":
                     self.phase = "move"
-                elif choice == "Use Item":
-                    if not self.usable_items():
-                        self.message = "No usable items."
-                    else:
-                        self.phase = "item"
-                        self.cursor = 0
-                        self.message = ""
                     self.message = "Use the arrow keys to move."
                 elif choice == "Flee":
                     self.flee()
@@ -318,29 +329,6 @@ class Combat:
                 self.phase = "action"
                 self.cursor = self.actions.index("Move")
                 self.message = ""
-
-        elif self.phase == "item":
-            usable = self.usable_items()
-            if delta:
-                self.cursor = (self.cursor + delta) % len(usable)
-            elif event.key in BACK_KEYS:
-                self.phase = "action"
-                self.cursor = self.actions.index("Use Item")
-            elif event.key == pygame.K_RETURN:
-                self.item_choice = usable[self.cursor]
-                self.phase = "item_target"
-                self.cursor = party.index(self.selected)
-                self.message = "Select who to use it on"
-
-        elif self.phase == "item_target":
-            if delta:
-                self.move_cursor(delta, party, self.is_alive)
-            elif event.key in BACK_KEYS:
-                self.phase = "item"
-                self.cursor = self.usable_items().index(self.item_choice)
-                self.message = ""
-            elif event.key == pygame.K_RETURN:
-                self.use_selected_item(party[self.cursor])
 
         elif self.phase == "done":
             if event.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_KP_ENTER):
@@ -385,7 +373,7 @@ class Combat:
             self.draw_hp_row(
                 member.name, member.hp, member.max_hp,
                 half + 40, top + i * row_height, half - 80,
-                self.phase in ("char", "item_target") and i == self.cursor,
+                self.phase == "char" and i == self.cursor,
             )
 
         x = half + 40
@@ -415,29 +403,11 @@ class Combat:
         self.screen.blit(title, (40, self.PANEL_TOP + 15))
 
         for i, action in enumerate(self.actions):
-            y = self.PANEL_TOP + 45 + i * 28
+            y = self.PANEL_TOP + 50 + i * 34
             chosen = i == self.cursor
             color = (255, 215, 0) if chosen else (235, 235, 235)
             label = self.font.render(("> " if chosen else "   ") + action, True, color)
             self.screen.blit(label, (60, y))
-
-    def draw_item_menu(self):
-        overlay = pygame.Surface((SCREEN_WIDTH, self.PANEL_HEIGHT), pygame.SRCALPHA)
-        overlay.fill((15, 15, 20, 245))
-        self.screen.blit(overlay, (0, self.PANEL_TOP))
-
-        title = self.font.render("Choose an item", True, (255, 215, 0))
-        self.screen.blit(title, (40, self.PANEL_TOP + 15))
-
-        usable = self.usable_items()
-        visible = 4
-        start = max(0, self.cursor - visible + 1)
-        for i, entry in enumerate(usable[start:start + visible]):
-            chosen = start + i == self.cursor
-            color = (255, 215, 0) if chosen else (235, 235, 235)
-            text = f"{entry[1].value.name} x{entry[0]}"
-            label = self.font.render((">" if chosen else "   ") + text, True, color)
-            self.screen.blit(label, (60, self.PANEL_TOP + 50 + i * 34))
 
     def draw_log_view(self):
         overlay = pygame.Surface((SCREEN_WIDTH, self.PANEL_HEIGHT), pygame.SRCALPHA)
@@ -506,7 +476,7 @@ class Combat:
                     continue
 
                 if occupant in self.encounter.party:
-                    self.screen.blit(self.party_sprite, rect.topleft)
+                    self.screen.blit(self.get_party_sprite(occupant), rect.topleft)
                 else:
                     sprite = self.get_enemy_sprite(occupant)
                     if sprite is not None:
@@ -533,8 +503,6 @@ class Combat:
             self.draw_log_view()
         elif self.phase == "action":
             self.draw_action_menu()
-        elif self.phase == "item":
-            self.draw_item_menu()
 
         latest = combat_engine.combat_log[-1] if combat_engine.combat_log else ""
         shown = self.message or latest
