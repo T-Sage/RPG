@@ -7,6 +7,7 @@ import demon_menu
 import locations
 import combat_screen
 import monster_creation
+import quest_flags
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -67,6 +68,32 @@ def load_player_spritesheet(path):
 
     return animations
 
+def draw_tile(screen, tile, x, y):
+    player_x = overworld.player_x_coordinate
+    player_y = overworld.player_y_coordinate
+
+    world_width = overworld.OVERWORLD_WIDTH * DISPLAY_TILE_SIZE
+    world_height = overworld.OVERWORLD_HEIGHT * DISPLAY_TILE_SIZE
+
+    camera_x = player_x * DISPLAY_TILE_SIZE + DISPLAY_TILE_SIZE // 2 - SCREEN_WIDTH // 2
+    camera_y = player_y * DISPLAY_TILE_SIZE + DISPLAY_TILE_SIZE // 2 - SCREEN_HEIGHT // 2
+
+    camera_x = max(0, min(camera_x, world_width - SCREEN_WIDTH))
+    camera_y = max(0, min(camera_y, world_height - SCREEN_HEIGHT))
+
+    # Calculate the tile's screen position
+    screen_x = x * DISPLAY_TILE_SIZE - camera_x
+    screen_y = y * DISPLAY_TILE_SIZE - camera_y
+
+    # Check whether the tile is within the camera's view
+    if (
+        screen_x + DISPLAY_TILE_SIZE > 0
+        and screen_x < SCREEN_WIDTH
+        and screen_y + DISPLAY_TILE_SIZE > 0
+        and screen_y < SCREEN_HEIGHT
+    ):
+        if tile is not None:
+            screen.blit(tile, (screen_x, screen_y))
 
 def draw_overworld(screen, tiles, player_image=None):
     player_x = overworld.player_x_coordinate
@@ -303,21 +330,22 @@ class Overworld:
         pygame.K_LEFT: "w",
     }
 
-    def __init__(self, screen, game_state_manager, tiles, player):
+    def __init__(self, screen, game_state_manager, tiles, player, demon_sprite):
         self.screen = screen
         self.game_state_manager = game_state_manager
         self.tiles = tiles
         self.player = player
         self.combat_state = None
+        self.demon_sprite = demon_sprite
 
-    def start_combat(self, enemies = None):
+    def start_combat(self, enemies = None, flag = None):
         if enemies == None:
             enemies = overworld.start_encounter(
                     overworld.player_x_coordinate, overworld.player_y_coordinate
             )
     
         if enemies:
-            self.combat_state.start(enemies)
+            self.combat_state.start(enemies, flag = flag)
             self.game_state_manager.set_state("combat")
 
     def run(self):
@@ -351,7 +379,8 @@ class Overworld:
                     and overworld.player_y_coordinate
                     == locations.LOCATIONDICT["demon"][1]
                 ):
-                    self.start_combat([ monster_creation.Skeleton(), monster_creation.Demon(), monster_creation.Skeleton(), monster_creation.Zombie()])
+                    if quest_flags.QuestFlagManager.defeated_demon == False:
+                        self.start_combat([ monster_creation.Skeleton(), monster_creation.Demon(), monster_creation.Skeleton(), monster_creation.Zombie()], flag = 'defeated_demon')
                 elif not message and overworld.check_tile_event() == "combat":
                     self.start_combat()
 
@@ -399,6 +428,8 @@ class Overworld:
         self.screen.fill((0, 0, 0))
 
         draw_overworld(self.screen, self.tiles, self.player.get_image())
+        if quest_flags.QuestFlagManager.defeated_demon == False:
+            draw_tile(self.screen, self.demon_sprite, locations.LOCATIONDICT['demon'][0],locations.LOCATIONDICT['demon'][1])
 
 def main():
     global dt
@@ -432,6 +463,9 @@ def main():
 
     }
 
+    demon_image = pygame.image.load(DEMON_ASSETS).convert_alpha()
+    demon_sprite = cut_tile(demon_image,1,0)
+
     tiles = {
         name: cut_tile(tileset, column, row)
         for name, (column, row) in tile_positions.items()
@@ -440,14 +474,13 @@ def main():
     player_animations = load_player_spritesheet(PLAYER_CHAR_ASSETS)
     player = PlayerAnimation(player_animations)
 
-    # demon_animations = load_player_spritesheet(DEMON_ASSETS)
 
     clock = pygame.time.Clock()
     running = True
 
     game_state_manager = GameStateManager("main menu")
     main_menu_state = MainMenu(screen, game_state_manager)
-    overworld_state = Overworld(screen, game_state_manager, tiles, player)
+    overworld_state = Overworld(screen, game_state_manager, tiles, player, demon_sprite)
     combat_state = combat_screen.Combat(screen, game_state_manager, tiles, player_animations)
     overworld_state.combat_state = combat_state
     option_menu_state = optionsmenu.OptionsMenu(

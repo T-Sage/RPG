@@ -1,6 +1,7 @@
 import pygame
 import overworld
 import combat_engine
+import quest_flags
 from settings import (
     SCREEN_WIDTH,
     SCREEN_HEIGHT,
@@ -62,6 +63,7 @@ class Combat:
         self.result = None
         self.title_font = pygame.font.SysFont("georgia", 72, bold=True)
         self.result_lines = []
+        self.flag = None
 
         self.show_log = False
         self.log_scroll = 0
@@ -116,7 +118,8 @@ class Combat:
                 self.enemy_sprites[number] = None
         return self.enemy_sprites[number]
 
-    def start(self, enemies):
+    def start(self, enemies, flag = None):
+        self.flag = flag
         encounter = combat_engine.Encounter(overworld.party, enemies, {}, {})
         combat_engine.enumerate_enemies(encounter.enemies)
         encounter.positions = combat_engine.generate_starting_positions(
@@ -221,6 +224,8 @@ class Combat:
         self.after_action()
 
     def end_fight(self, result, lines):
+        if result == 'victory' and self.flag != None:
+            quest_flags.QuestFlagManager.set_flag(self.flag, True)
         self.phase = "done"
         self.result = result
         self.result_lines = lines

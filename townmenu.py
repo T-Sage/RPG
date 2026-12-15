@@ -1,5 +1,6 @@
 import pygame
 import locations
+import quest_flags
 button_width = 200
 button_height = 60
 button_x = 0
@@ -34,6 +35,7 @@ class TownMenu:
         self.regular_font = pygame.font.SysFont("georgia", 30)
         self.num_to_sell = 0
         self.num_to_buy = 0
+        self.already_set_demon_state = False
     
         self.confirmed_selected_item = None
     def trigger_menu_option(self):
@@ -46,7 +48,9 @@ class TownMenu:
         elif self.selected_option == 2:
             self.rest()
         else:
+            self.already_set_demon_state = False
             self.game_state_manager.set_state('overworld')
+            
             
     def draw_button(self, text, center_x, is_selected, height=-1, btn_width = -1):
         if btn_width == -1: #if no btn_width passed
@@ -80,7 +84,11 @@ class TownMenu:
 
     def handle_event(self, event):
         global message_text_string
-        if self.screen_state_manager.get_state() == 'menu':
+        if self.screen_state_manager.get_state() == 'demon defeated':
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+                message_text_string = ""
+                self.screen_state_manager.set_state('menu')
+        elif self.screen_state_manager.get_state() == 'menu':
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_LEFT:
                     self.selected_option = (self.selected_option - 1) % 4
@@ -175,48 +183,57 @@ class TownMenu:
 
 
     def run(self):
+        if quest_flags.QuestFlagManager.defeated_demon == True and self.already_set_demon_state == False:
+            self.screen_state_manager.set_state('demon defeated')
+            self.already_set_demon_state = True
         global message_text_string
         self.screen.fill((0, 0, 0))
 
-        # Menu options
-        options = [
-            "BUY",
-            "SELL",
-            "REST",
-            "QUIT"
-        ]
-
-        self.button_rects = []
-        if self.screen_state_manager.get_state() == 'sell':
-            if self.confirmed_selected_item != None:
-                text = self.regular_font.render(f"How many {self.confirmed_selected_item[1].value.name}s do you want to sell: {self.num_to_sell}.", True,(235, 235, 235))
-                message_text_string = f"How many {self.confirmed_selected_item[1].value.name}s do you want to sell: {self.num_to_sell}."
-
-            for i, item in enumerate(self.inventory.items):
-                rect_text = f"{item[1].value.name} {item[0]}x"
-                rect = self.draw_button(rect_text, self.screen.get_width() * (i + 0.5) / len(self.inventory.items), i == self.selected_item, height=300, btn_width=self.screen.get_width()//(len(self.inventory.items) + 1))
+        if self.screen_state_manager.get_state() != 'demon defeated':
                 
-        if self.screen_state_manager.get_state() == 'buy':
-            if self.confirmed_selected_item != None:
-                message_text_string = f"How many {self.confirmed_selected_item.value.name}s do you want to buy: {self.num_to_buy}."
+            # Menu options
+            options = [
+                "BUY",
+                "SELL",
+                "REST",
+                "QUIT"
+            ]
 
-                
+            self.button_rects = []
+            if self.screen_state_manager.get_state() == 'sell':
+                if self.confirmed_selected_item != None:
+                    text = self.regular_font.render(f"How many {self.confirmed_selected_item[1].value.name}s do you want to sell: {self.num_to_sell}.", True,(235, 235, 235))
+                    message_text_string = f"How many {self.confirmed_selected_item[1].value.name}s do you want to sell: {self.num_to_sell}."
 
-            for i, item in enumerate(locations.locations[8].items_for_sale):
-                rect_text = f"{item.value.name}: {item.value.value} gold"
-                rect = self.draw_button(rect_text, self.screen.get_width() * (i + 0.5) / len(locations.locations[8].items_for_sale), i == self.selected_item, height=300, btn_width=self.screen.get_width()//(len(locations.locations[8].items_for_sale) + 1))
+                for i, item in enumerate(self.inventory.items):
+                    rect_text = f"{item[1].value.name} {item[0]}x"
+                    rect = self.draw_button(rect_text, self.screen.get_width() * (i + 0.5) / len(self.inventory.items), i == self.selected_item, height=300, btn_width=self.screen.get_width()//(len(self.inventory.items) + 1))
+                    
+            if self.screen_state_manager.get_state() == 'buy':
+                if self.confirmed_selected_item != None:
+                    message_text_string = f"How many {self.confirmed_selected_item.value.name}s do you want to buy: {self.num_to_buy}."
 
-        for i, label in enumerate(options):
-            rect = self.draw_button(label, self.screen.get_width() * (i + 0.5) / 4, i == self.selected_option)
-            self.button_rects.append(rect)
-        
-        town_text = self.title_font.render("Town", True, (235,235,235))
-        text_rect= town_text.get_rect(center=(self.screen.get_width()//2,50))
-        self.screen.blit(town_text, text_rect)
-        gold_text = self.menu_font.render(F"Gold: {self.inventory.gold}", True, (235,235,235))
-        gold_text_rect = gold_text.get_rect(center=(150,50))
-        self.screen.blit(gold_text, gold_text_rect)
+                    
 
+                for i, item in enumerate(locations.locations[8].items_for_sale):
+                    rect_text = f"{item.value.name}: {item.value.value} gold"
+                    rect = self.draw_button(rect_text, self.screen.get_width() * (i + 0.5) / len(locations.locations[8].items_for_sale), i == self.selected_item, height=300, btn_width=self.screen.get_width()//(len(locations.locations[8].items_for_sale) + 1))
+
+            for i, label in enumerate(options):
+                rect = self.draw_button(label, self.screen.get_width() * (i + 0.5) / 4, i == self.selected_option)
+                self.button_rects.append(rect)
+            
+            town_text = self.title_font.render("Town", True, (235,235,235))
+            text_rect= town_text.get_rect(center=(self.screen.get_width()//2,50))
+            self.screen.blit(town_text, text_rect)
+            gold_text = self.menu_font.render(F"Gold: {self.inventory.gold}", True, (235,235,235))
+            gold_text_rect = gold_text.get_rect(center=(150,50))
+            self.screen.blit(gold_text, gold_text_rect)
+
+            
+            
+        else:
+            message_text_string = "Thank you so much for saving our kingdom, adventurers. You will go down in history! THE END"
         message_text = self.regular_font.render(message_text_string, True, (235,235,235))
         message_rect =  message_text.get_rect(center=(self.screen.get_width()//2, self.screen.get_height()//2))
         self.screen.blit(message_text, message_rect)
