@@ -114,6 +114,8 @@ class Cleric:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.total_spell_slots = 3
+        self.remaining_spell_slots = self.total_spell_slots
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -439,6 +441,8 @@ class Wizard:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.total_spell_slots = 3
+        self.remaining_spell_slots = self.total_spell_slots
     
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
