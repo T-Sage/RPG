@@ -322,7 +322,7 @@ class Combat:
             elif event.key == pygame.K_RETURN:
                 target = enemies[self.cursor]
                 before = target.hp
-                if combat_engine.adjacent(self.selected,target,self.encounter):
+                if combat_engine.adjacent(self.selected,target,self.encounter) or self.selected.has_ranged_attack:
                     combat_engine.attack(self.selected, target, True)
                     damage = before - target.hp
                     combat_engine.update_combatants(self.encounter)

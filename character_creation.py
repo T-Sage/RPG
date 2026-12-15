@@ -41,6 +41,7 @@ class Barbarian:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.has_ranged_attack = False
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -78,6 +79,7 @@ class Bard:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.has_ranged_attack = False
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -115,6 +117,8 @@ class Cleric:
         self.total_movement = 6
         self.remaining_movement = self.total_movement
         self.total_spell_slots = 3
+        self.has_ranged_attack = False
+
         self.remaining_spell_slots = self.total_spell_slots
 
     def get_total_attack_bonus(self) -> int:
@@ -149,7 +153,7 @@ class Druid:
         self.defend = False
         self.total_movement = 6
         self.remaining_movement = self.total_movement
-
+        self.has_ranged_attack = False
         self.char = 'D'
         self.level = 1
 
@@ -188,6 +192,7 @@ class Fighter:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
         self.total_movement = 6
+        self.has_ranged_attack = False
         self.remaining_movement = self.total_movement
     
     def get_total_attack_bonus(self) -> int:
@@ -224,6 +229,7 @@ class Monk:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
         self.total_movement = 6
+        self.has_ranged_attack = False
         self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
@@ -261,6 +267,7 @@ class Paladin:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.has_ranged_attack = False
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -297,7 +304,8 @@ class Ranger:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
-
+        self.has_ranged_attack = True
+        
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
 
@@ -333,6 +341,7 @@ class Rogue:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.has_ranged_attack = True
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -369,6 +378,7 @@ class Sorcerer:
         self.level = 1
         self.total_movement = 6
         self.remaining_movement = self.total_movement
+        self.has_ranged_attack = False
 
     def get_total_attack_bonus(self) -> int:
         return self.character_attack_bonus + self.weapon.attack_bonus
@@ -404,6 +414,7 @@ class Warlock:
         self.xp = 0  # Initialize experience points to 0
         self.level = 1
         self.total_movement = 6
+        self.has_ranged_attack = False
         self.remaining_movement = self.total_movement
 
     def get_total_attack_bonus(self) -> int:
@@ -442,6 +453,7 @@ class Wizard:
         self.total_movement = 6
         self.remaining_movement = self.total_movement
         self.total_spell_slots = 3
+        self.has_ranged_attack = False
         self.remaining_spell_slots = self.total_spell_slots
     
     def get_total_attack_bonus(self) -> int:
