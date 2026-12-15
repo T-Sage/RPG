@@ -173,10 +173,10 @@ class Fighter:
 
         self.name = name
         self.ac = 18
-        self.max_hp = max(1, 10000 + con_mod + ((level - 1) * (6 + con_mod)))
+        self.max_hp = max(1, 10 + con_mod + ((level - 1) * (6 + con_mod)))
         self.hp = self.max_hp
-        self.character_attack_bonus = pb + str_mod + 10000
-        self.damage_die = 10000
+        self.character_attack_bonus = pb + str_mod
+        self.damage_die = 10
         self.damage_bonus = str_mod
         self.weapon = Weapons.IRON_SWORD.value
         self.alive = True
