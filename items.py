@@ -22,25 +22,23 @@ class Items(Enum): #A set of constants, with every item and their relevant attri
     CURSED_AMULET = Item(name="Cursed Amulet", value=75)
     DRAGON_SCALE = Item(name="Dragon Scale", value=120)
 
-def use_item(item_used, character):
+def use_item(item_used, character, log=print):
+    item = item_used.value
     old_health = character.hp
-    if item_used.heal_amount > 0:
-        healing = item_used.value.heal_amount
-        character.hp = character.hp + healing
-        if(character.hp > character.max_hp):
-            character.hp = character.max_hp
-        print(f"{character.name} was healed by {character.hp - old_health} hit points.")
+    if item.heal_amount > 0:
+        character.hp = min(character.hp + item.heal_amount, character.max_hp)
+        log(f"{character.name} was healed by {character.hp - old_health} hit points.")
         return True
-    elif item_used.cure_poison:
-        if character.poisoned:
+    elif item.cure_poison:
+        if getattr(character, "poisoned", False):
             character.poisoned = False
-            print(f"{character.name} is no longer poisoned.")
+            log(f"{character.name} is no longer poisoned.")
             return True
         else:
-            print(f"{character.name} is not poisoned.")
+            log(f"{character.name} is not poisoned.")
             return False
     else:
-        print("This item has no effect.")
+        log("This item has no effect.")
         return False
 
     
