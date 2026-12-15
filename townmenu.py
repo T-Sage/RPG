@@ -180,6 +180,8 @@ class TownMenu:
         for character in self.party:
             character.hp = character.max_hp
             character.alive = True
+            if hasattr(character, "total_spell_slots"):
+                character.remaining_spell_slots = character.total_spell_slots
 
 
     def run(self):
